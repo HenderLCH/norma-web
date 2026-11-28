@@ -22,7 +22,7 @@ jobs:
           script_stop: true
           script: |
             export PATH="$HOME/.nvm/versions/node/$(ls $HOME/.nvm/versions/node 2>/dev/null | tail -n 1)/bin:/usr/local/bin:$PATH"
-            cd ~/htdocs/normaenlinea.neuroneats.com
+            cd ~/htdocs/normaenlinea.neurononline.com
             git fetch origin dev
             git reset --hard origin/dev
             npm ci
