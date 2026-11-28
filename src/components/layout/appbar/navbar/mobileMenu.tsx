@@ -244,7 +244,7 @@ export function NavClient({ headerNav }: NavClientProps) {
         </button>
 
         <div
-          aria-hidden={!isOpen}
+          inert={!isOpen ? true : undefined}
           className={`fixed inset-0 z-[100] flex h-dvh w-screen flex-col bg-gradient-to-b from-[#061d54] via-[#061d54] to-[#0d40ba] transition-all duration-300 ease-in-out ${
             isOpen
               ? 'pointer-events-auto translate-y-0 opacity-100'
