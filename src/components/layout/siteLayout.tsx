@@ -4,7 +4,7 @@ import Footer from './footer/footer'
 
 export function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div id="inicio" className="relative flex min-h-screen w-full flex-col bg-white text-[#141414]">
+    <div id="inicio" className="relative flex min-h-screen w-full flex-col overflow-x-clip bg-white text-[#141414]">
       <NavBar />
       <main className="flex w-full flex-1 flex-col items-center overflow-x-hidden">
         {children}
