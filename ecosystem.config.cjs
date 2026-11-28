@@ -3,7 +3,7 @@ module.exports = {
     {
       name: 'norma-web',
       script: 'node_modules/next/dist/bin/next',
-      args: 'start -p ' + (process.env.PORT || '3001'),
+      args: 'start -p ' + (process.env.PORT || '3000'),
       instances: 1,
       exec_mode: 'fork',
       autorestart: true,
@@ -11,7 +11,7 @@ module.exports = {
       max_memory_restart: '512M',
       env: {
         NODE_ENV: 'production',
-        PORT: process.env.PORT || '3001',
+        PORT: process.env.PORT || '3000',
       },
     },
   ],
