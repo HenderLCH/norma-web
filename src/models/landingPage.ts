@@ -138,5 +138,12 @@ export interface LandingPageDto {
   expressCtaUrl: string
   expressCards: ExpressCardDto[]
 
+  stayInformedTitlePrefix: string
+  stayInformedTitleHighlight: string
+  stayInformedDescription: string
+  stayInformedCtaText: string
+  stayInformedCtaUrl: string
+  stayInformedImageUrl: string
+
   seo: SeoDto
 }

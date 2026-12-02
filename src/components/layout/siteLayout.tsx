@@ -1,6 +1,7 @@
 import React from 'react'
 import { NavBar } from './appbar/navbar/navbar'
 import Footer from './footer/footer'
+import { ScrollToTopButton } from './scrollToTopButton'
 
 export function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -9,6 +10,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
       <main className="flex w-full flex-1 flex-col items-center overflow-x-hidden">
         {children}
       </main>
+      <ScrollToTopButton />
       <Footer />
     </div>
   )

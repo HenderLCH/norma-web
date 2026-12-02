@@ -29,9 +29,12 @@ export function WhyNormaSection({
           </div>
         </div>
 
-        <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {pillars?.map((item, idx) => (
-            <div key={idx} className="flex flex-col px-4 py-2">
+            <div
+              key={idx}
+              className="flex min-h-[291px] w-full max-w-[301px] flex-col rounded-[20px] border border-[#02F4FF] bg-white px-5 pt-5 pb-6 shadow-[0px_4px_4px_0px_#C4C4C4] transition-shadow duration-300 hover:shadow-[0px_10px_20px_0px_rgba(2,244,255,0.2)]"
+            >
               <div className="mx-auto flex h-[96px] w-[99px] items-center justify-center rounded-full bg-gradient-to-b from-[#EBF4FF] via-[#F6FAFF] to-[#EBF4FF]/90 p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -40,11 +43,11 @@ export function WhyNormaSection({
                   className="h-[74px] w-[74px] object-contain"
                 />
               </div>
-              <h3 className="mt-6 text-[22px] font-bold leading-[26px] text-[#00204B]">
+              <h3 className="mt-5 text-[21px] font-bold leading-[26px] text-[#00204B] xl:text-[22px]">
                 {item.title}
               </h3>
               <div className="mt-2 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
-              <p className="mt-4 text-justify text-[14px] font-normal leading-[29px] text-[#141414]">
+              <p className="mt-4 text-justify text-[14px] font-normal leading-[26px] text-[#141414] xl:leading-[29px]">
                 {item.description}
               </p>
             </div>
