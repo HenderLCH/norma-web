@@ -1,6 +1,8 @@
 'use client'
 
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import type { HeaderDto } from '@/src/models/landingPage'
 import { ArrowRightIcon } from '@/src/styles/icons/icons'
 
@@ -8,17 +10,49 @@ interface NavClientProps {
   headerNav: HeaderDto
 }
 
+function getHashFromHref(href: string): string | null {
+  if (href.startsWith('#') && href.length > 1) return href.slice(1)
+  if (href.startsWith('/#') && href.length > 2) return href.slice(2)
+  return null
+}
+
+function normalizeNavHref(href: string): string {
+  if (href === '#inicio') return '/'
+  if (href === '#conocenos') return '/conocenos'
+  if (href.startsWith('#')) return `/${href}`
+  return href
+}
+
 export function NavClient({ headerNav }: NavClientProps) {
-  const navLinks = headerNav.navLinks || []
-  const defaultIdx = Math.max(
-    0,
-    navLinks.findIndex((lnk) => lnk.active),
+  const pathname = usePathname() || '/'
+  const navLinks = useMemo(
+    () =>
+      (headerNav.navLinks || []).map((lnk) => ({
+        ...lnk,
+        href: normalizeNavHref(lnk.href),
+      })),
+    [headerNav.navLinks],
   )
 
-  const [activeIdx, setActiveIdx] = useState<number>(defaultIdx)
+  const getIndexForPathname = useCallback(
+    (currentPath: string): number => {
+      const exactIdx = navLinks.findIndex((lnk) => {
+        if (lnk.href === '/') return currentPath === '/'
+        if (lnk.href.startsWith('/') && !lnk.href.includes('#')) {
+          return currentPath === lnk.href || currentPath.startsWith(`${lnk.href}/`)
+        }
+        return false
+      })
+      if (exactIdx !== -1) return exactIdx
+      const fallback = navLinks.findIndex((lnk) => lnk.active)
+      return fallback !== -1 ? fallback : 0
+    },
+    [navLinks],
+  )
+
+  const [activeIdx, setActiveIdx] = useState<number>(() => getIndexForPathname(pathname))
   const [isOpen, setIsOpen] = useState(false)
 
-  // Referencias para animar la barra deslizante en Desktop sin brincos
   const desktopNavRef = useRef<HTMLElement | null>(null)
   const desktopLinkRefs = useRef<(HTMLAnchorElement | null)[]>([])
   const [indicatorStyle, setIndicatorStyle] = useState<{ left: number; width: number; ready: boolean }>({
@@ -27,7 +61,6 @@ export function NavClient({ headerNav }: NavClientProps) {
     ready: false,
   })
 
-  // Bloqueo temporal del listener de scroll mientras ocurre un smooth scroll por clic
   const isProgrammaticScroll = useRef(false)
   const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -40,44 +73,49 @@ export function NavClient({ headerNav }: NavClientProps) {
     const linkRect = linkEl.getBoundingClientRect()
     setIndicatorStyle({
       left: linkRect.left - navRect.left,
-      width: Math.min(42, linkRect.width),
+      width: linkRect.width,
       ready: true,
     })
   }, [])
 
-  // Recalcular posición de la línea azul en Desktop cuando cambia activeIdx o el tamaño de ventana
+  // Sincronizar índice activo al cambiar de ruta (/, /conocenos, etc.)
+  useEffect(() => {
+    setActiveIdx(getIndexForPathname(pathname))
+  }, [pathname, getIndexForPathname])
+
+  // Cerrar el menú móvil únicamente cuando cambia la ruta
+  useEffect(() => {
+    setIsOpen(false)
+  }, [pathname])
+
+  // Recalcular posición de la barra azul en Desktop
   useEffect(() => {
     updateDesktopIndicator(activeIdx)
     const onResize = () => updateDesktopIndicator(activeIdx)
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
-  }, [activeIdx, updateDesktopIndicator])
+  }, [activeIdx, pathname, updateDesktopIndicator])
 
-  // Sincronizar con el scroll natural del usuario (sin interferir cuando se hizo clic)
+  // En Home (/), actualizar el indicador con scroll solo si hay secciones con ancla en la misma página
   useEffect(() => {
-    if (window.location.hash) {
-      const foundIdx = navLinks.findIndex((l) => l.href === window.location.hash)
-      if (foundIdx !== -1) {
-        setActiveIdx(foundIdx)
-      }
-    }
+    if (pathname !== '/') return
 
     const handleScroll = () => {
       if (isProgrammaticScroll.current) return
 
       const scrollY = window.scrollY
       if (scrollY < 100) {
-        setActiveIdx(0)
+        setActiveIdx(getIndexForPathname('/'))
         return
       }
 
       const offset = 180
-      let matchedIdx = 0
+      let matchedIdx = getIndexForPathname('/')
 
       for (let i = 0; i < navLinks.length; i++) {
-        const href = navLinks[i]?.href || ''
-        if (href.startsWith('#') && href.length > 1) {
-          const el = document.getElementById(href.slice(1))
+        const hashId = getHashFromHref(navLinks[i]?.href || '')
+        if (hashId) {
+          const el = document.getElementById(hashId)
           if (el) {
             const rect = el.getBoundingClientRect()
             if (rect.top <= offset) {
@@ -92,7 +130,7 @@ export function NavClient({ headerNav }: NavClientProps) {
 
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
-  }, [navLinks])
+  }, [pathname, navLinks, getIndexForPathname])
 
   // Bloquear scroll del documento cuando el menú móvil esté desplegado
   useEffect(() => {
@@ -110,50 +148,66 @@ export function NavClient({ headerNav }: NavClientProps) {
     }
   }, [isOpen])
 
-  const scrollToSection = (href: string, index: number, closeMobile = false) => {
-    setActiveIdx(index)
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+    index: number,
+    closeMobile = false,
+  ) => {
+    const hashId = getHashFromHref(href)
 
-    isProgrammaticScroll.current = true
-    if (scrollTimeoutRef.current) {
-      clearTimeout(scrollTimeoutRef.current)
-    }
-    scrollTimeoutRef.current = setTimeout(() => {
-      isProgrammaticScroll.current = false
-    }, 950)
+    // Si estamos en Home (/) y el enlace apunta a una sección de Home (/#servicios, etc.)
+    if (pathname === '/' && (hashId || href === '/')) {
+      e.preventDefault()
+      setActiveIdx(index)
 
-    const performScroll = () => {
-      if (href.startsWith('#') && href.length > 1) {
-        const targetId = href.slice(1)
-        const targetEl = document.getElementById(targetId)
-        if (targetEl) {
-          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          window.history.pushState(null, '', href)
+      isProgrammaticScroll.current = true
+      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current)
+      scrollTimeoutRef.current = setTimeout(() => {
+        isProgrammaticScroll.current = false
+      }, 950)
+
+      const performScroll = () => {
+        if (href === '/') {
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+          window.history.pushState(null, '', '/')
+        } else if (hashId) {
+          const targetEl = document.getElementById(hashId)
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            window.history.pushState(null, '', `/#${hashId}`)
+          }
         }
       }
+
+      if (closeMobile) {
+        document.body.style.overflow = ''
+        document.documentElement.style.overflow = ''
+        setIsOpen(false)
+        requestAnimationFrame(() => performScroll())
+      } else {
+        performScroll()
+      }
+      return
     }
 
+    // Navegación normal hacia otra vista (/conocenos, /, etc.)
+    setActiveIdx(index)
     if (closeMobile) {
-      // Liberar overflow inmediatamente antes de hacer scrollIntoView en mobile
       document.body.style.overflow = ''
       document.documentElement.style.overflow = ''
       setIsOpen(false)
-      requestAnimationFrame(() => {
-        performScroll()
-      })
-    } else {
-      performScroll()
     }
   }
+
+  const ctaHref = normalizeNavHref(headerNav.ctaButtonUrl || '/#asesoria')
 
   return (
     <div className="mx-auto flex h-[88px] max-w-[1440px] items-center justify-between gap-4 px-5 lg:h-[113px] lg:px-8 xl:px-[63px]">
       {/* Logo */}
-      <a
-        href="#inicio"
-        onClick={(e) => {
-          e.preventDefault()
-          scrollToSection('#inicio', 0, false)
-        }}
+      <Link
+        href="/"
+        onClick={(e) => handleLinkClick(e, '/', 0, false)}
         className="relative block h-[58px] w-[165px] shrink-0 lg:h-[72px] lg:w-[195px] xl:h-[84px] xl:w-[226px]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -162,7 +216,7 @@ export function NavClient({ headerNav }: NavClientProps) {
           alt="Logo"
           className="h-full w-full object-contain object-left"
         />
-      </a>
+      </Link>
 
       {/* Navegación Desktop con barra deslizante continua */}
       <nav
@@ -172,28 +226,23 @@ export function NavClient({ headerNav }: NavClientProps) {
         {navLinks.map((lnk, idx) => {
           const isCurrent = activeIdx === idx
           return (
-            <a
+            <Link
               key={idx}
               ref={(el) => {
                 desktopLinkRefs.current[idx] = el
               }}
               href={lnk.href}
-              onClick={(e) => {
-                if (lnk.href.startsWith('#')) {
-                  e.preventDefault()
-                  scrollToSection(lnk.href, idx, false)
-                }
-              }}
+              onClick={(e) => handleLinkClick(e, lnk.href, idx, false)}
               className={`relative py-2 text-[15px] font-semibold whitespace-nowrap transition-colors duration-300 xl:text-[16px] ${
                 isCurrent ? 'text-white' : 'text-white/90 hover:text-[#02F4FF]'
               }`}
             >
               {lnk.label}
-            </a>
+            </Link>
           )
         })}
 
-        {/* Línea azul cian única que se desliza suavemente entre opciones */}
+        {/* Línea azul cian que se desliza suavemente y toma el ancho de la opción activa */}
         <span
           className="pointer-events-none absolute -bottom-0.5 h-[5px] rounded-full bg-[#02F4FF] transition-all duration-300 ease-out"
           style={{
@@ -205,19 +254,14 @@ export function NavClient({ headerNav }: NavClientProps) {
       </nav>
 
       {/* Botón CTA Desktop */}
-      <a
-        href={headerNav.ctaButtonUrl}
-        onClick={(e) => {
-          if (headerNav.ctaButtonUrl?.startsWith('#')) {
-            e.preventDefault()
-            scrollToSection(headerNav.ctaButtonUrl, activeIdx, false)
-          }
-        }}
+      <Link
+        href={ctaHref}
+        onClick={(e) => handleLinkClick(e, ctaHref, activeIdx, false)}
         className="hidden h-[46px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#02F4FF] px-5 text-[15px] font-semibold whitespace-nowrap text-[#061D54] transition hover:brightness-105 lg:inline-flex xl:h-[48px] xl:min-w-[235px] xl:px-6 xl:text-[16px]"
       >
         <span>{headerNav.ctaButtonText}</span>
         <ArrowRightIcon className="h-5 w-5 shrink-0" />
-      </a>
+      </Link>
 
       {/* Botón Hamburguesa y Menú Pantalla Completa Mobile / Tablet (< lg) */}
       <div className="lg:hidden">
@@ -253,12 +297,9 @@ export function NavClient({ headerNav }: NavClientProps) {
         >
           {/* Cabecera del menú móvil: Logo - Botón Cerrar */}
           <div className="flex h-[88px] shrink-0 items-center justify-between border-b border-white/10 px-5">
-            <a
-              href="#inicio"
-              onClick={(e) => {
-                e.preventDefault()
-                scrollToSection('#inicio', 0, true)
-              }}
+            <Link
+              href="/"
+              onClick={(e) => handleLinkClick(e, '/', 0, true)}
               className="relative block h-[58px] w-[165px] shrink-0"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -267,7 +308,7 @@ export function NavClient({ headerNav }: NavClientProps) {
                 alt="Logo"
                 className="h-full w-full object-contain object-left"
               />
-            </a>
+            </Link>
 
             <button
               type="button"
@@ -295,46 +336,31 @@ export function NavClient({ headerNav }: NavClientProps) {
             {navLinks.map((lnk, idx) => {
               const isCurrent = activeIdx === idx
               return (
-                <a
+                <Link
                   key={idx}
                   href={lnk.href}
-                  onClick={(e) => {
-                    if (lnk.href.startsWith('#')) {
-                      e.preventDefault()
-                      scrollToSection(lnk.href, idx, true)
-                    } else {
-                      setActiveIdx(idx)
-                      setIsOpen(false)
-                    }
-                  }}
+                  onClick={(e) => handleLinkClick(e, lnk.href, idx, true)}
                   className="relative inline-flex flex-col items-center py-1.5 text-center text-[22px] font-semibold text-white transition-colors duration-200 hover:text-[#02F4FF]"
                 >
                   <span>{lnk.label}</span>
                   <span
                     className={`mt-1.5 block h-[4px] rounded-full bg-[#02F4FF] transition-all duration-300 ease-out ${
-                      isCurrent ? 'w-[42px] opacity-100' : 'w-0 opacity-0'
+                      isCurrent ? 'w-full opacity-100' : 'w-0 opacity-0'
                     }`}
                   />
-                </a>
+                </Link>
               )
             })}
 
             <div className="mt-4 w-full max-w-[280px]">
-              <a
-                href={headerNav.ctaButtonUrl}
-                onClick={(e) => {
-                  if (headerNav.ctaButtonUrl?.startsWith('#')) {
-                    e.preventDefault()
-                    scrollToSection(headerNav.ctaButtonUrl, activeIdx, true)
-                  } else {
-                    setIsOpen(false)
-                  }
-                }}
+              <Link
+                href={ctaHref}
+                onClick={(e) => handleLinkClick(e, ctaHref, activeIdx, true)}
                 className="inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#02F4FF] px-6 text-[16px] font-semibold whitespace-nowrap text-[#061D54] shadow-lg transition hover:brightness-105"
               >
                 <span>{headerNav.ctaButtonText}</span>
                 <ArrowRightIcon className="h-5 w-5 shrink-0" />
-              </a>
+              </Link>
             </div>
           </nav>
         </div>
