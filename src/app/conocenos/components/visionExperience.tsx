@@ -1,5 +1,6 @@
 import React from 'react'
 import { AboutPageDto } from '@/src/models/aboutPage'
+import { SplitFeatureSection } from '@/src/components/shared/splitFeatureSection'
 
 export function VisionExperienceSection({
   visionEyebrow,
@@ -13,34 +14,15 @@ export function VisionExperienceSection({
 }: AboutPageDto) {
   return (
     <>
-      {/* Sección 3: NUESTRA VISIÓN */}
-      <section className="mx-auto w-full max-w-[1440px] px-6 py-12 lg:px-12 xl:px-[80px]">
-        <div className="grid items-center gap-10 lg:grid-cols-2 xl:gap-14">
-          <div className="order-2 flex flex-col justify-center lg:order-1">
-            <span className="text-[16px] font-bold tracking-wide uppercase text-[#061D54] sm:text-[20px]">
-              {visionEyebrow}
-            </span>
-            <h2 className="mt-1 text-[32px] font-bold leading-[1.1] text-[#061D54] sm:text-[40px] xl:text-[48px] xl:leading-[52px]">
-              {visionTitle}
-            </h2>
-            <div className="mt-2.5 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
-            <p className="mt-5 max-w-[570px] text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px] sm:leading-[29px]">
-              {visionDescription}
-            </p>
-          </div>
+      <SplitFeatureSection
+        eyebrow={visionEyebrow}
+        title={visionTitle}
+        description={visionDescription}
+        imageUrl={visionImageUrl}
+        imagePosition="right"
+      />
 
-          <div className="order-1 overflow-hidden rounded-[28px] lg:order-2 lg:rounded-[40px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={visionImageUrl}
-              alt={visionTitle}
-              className="h-[260px] w-full object-cover sm:h-[340px] lg:h-[362px]"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Sección 4: Banner Experiencia, acompañamiento y soluciones integrales */}
+      {/* Banner: Experiencia, acompañamiento y soluciones integrales */}
       <section className="mx-auto w-full max-w-[1440px] px-0 py-4 lg:px-12 lg:py-8 xl:px-[85px]">
         <div className="relative mx-auto w-full max-w-[1270px] overflow-hidden rounded-none bg-[#00204B] lg:h-[425px] lg:rounded-[40px]">
           {experienceImageUrl && (

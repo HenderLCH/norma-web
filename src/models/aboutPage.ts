@@ -22,7 +22,8 @@ export interface AboutPageDto {
   heroTitlePrefix: string
   heroTitleHighlight: string
   heroSubtitle: string
-  heroImageUrl: string
+  heroImageUrl?: string
+  heroWaveUrl?: string
 
   whoEyebrow: string
   whoTitle: string

@@ -1,5 +1,6 @@
 import React from 'react'
 import { AboutPageDto } from '@/src/models/aboutPage'
+import { SplitFeatureSection } from '@/src/components/shared/splitFeatureSection'
 
 export function ProposalValuesAreasSection({
   proposalEyebrow,
@@ -13,34 +14,16 @@ export function ProposalValuesAreasSection({
 }: AboutPageDto) {
   return (
     <>
-      {/* Sección 5: NUESTRA PROPUESTA */}
-      <section className="mx-auto w-full max-w-[1440px] px-6 py-14 lg:px-12 xl:px-[80px]">
-        <div className="grid items-center gap-10 lg:grid-cols-2 xl:gap-14">
-          <div className="overflow-hidden rounded-[28px] lg:rounded-[40px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={proposalImageUrl}
-              alt={proposalTitle}
-              className="h-[260px] w-full object-cover sm:h-[340px] lg:h-[362px]"
-            />
-          </div>
+      <SplitFeatureSection
+        eyebrow={proposalEyebrow}
+        title={proposalTitle}
+        description={proposalDescription}
+        imageUrl={proposalImageUrl}
+        imagePosition="left"
+        className="py-14"
+      />
 
-          <div className="flex flex-col justify-center">
-            <span className="text-[16px] font-bold tracking-wide uppercase text-[#061D54] sm:text-[20px]">
-              {proposalEyebrow}
-            </span>
-            <h2 className="mt-1 text-[32px] font-bold leading-[1.1] text-[#061D54] sm:text-[40px] xl:text-[48px] xl:leading-[52px]">
-              {proposalTitle}
-            </h2>
-            <div className="mt-2.5 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
-            <p className="mt-5 text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px] sm:leading-[29px]">
-              {proposalDescription}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Sección 6: Nuestros valores */}
+      {/* Nuestros valores */}
       <section className="mx-auto w-full max-w-[1440px] px-6 py-10 lg:px-12 xl:px-[84px]">
         <div className="text-center">
           <div className="inline-block text-left">
@@ -81,7 +64,7 @@ export function ProposalValuesAreasSection({
         </div>
       </section>
 
-      {/* Sección 7: Nuestras áreas de especialidad */}
+      {/* Nuestras áreas de especialidad */}
       <section className="mx-auto w-full max-w-[1440px] px-6 py-12 lg:px-12 xl:px-[80px]">
         <div className="text-center">
           <div className="inline-block text-left">

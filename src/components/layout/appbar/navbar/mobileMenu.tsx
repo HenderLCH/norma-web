@@ -191,8 +191,8 @@ export function NavClient({ headerNav }: NavClientProps) {
       return
     }
 
-    // Navegación normal hacia otra vista (/conocenos, /, etc.)
-    setActiveIdx(index)
+    // Navegación hacia otra vista (/conocenos, /, etc.):
+    // No movemos la barra aquí; se moverá automáticamente cuando pathname cambie a la nueva vista.
     if (closeMobile) {
       document.body.style.overflow = ''
       document.documentElement.style.overflow = ''
