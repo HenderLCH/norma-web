@@ -1,9 +1,10 @@
 import React from 'react'
 
 export interface SplitFeatureSectionProps {
-  eyebrow: string
+  eyebrow?: string
   title: string
   description: string
+  secondaryDescription?: string
   imageUrl: string
   imagePosition?: 'left' | 'right'
   className?: string
@@ -13,6 +14,7 @@ export function SplitFeatureSection({
   eyebrow,
   title,
   description,
+  secondaryDescription,
   imageUrl,
   imagePosition = 'left',
   className = 'py-12',
@@ -40,16 +42,25 @@ export function SplitFeatureSection({
             isImageRight ? 'order-2 lg:order-1' : ''
           }`}
         >
-          <span className="text-[16px] font-bold tracking-wide uppercase text-[#061D54] sm:text-[20px]">
-            {eyebrow}
-          </span>
-          <h2 className="mt-1 text-[32px] font-bold leading-[1.1] text-[#061D54] sm:text-[40px] xl:text-[48px] xl:leading-[52px]">
+          {eyebrow && (
+            <span className="text-[16px] font-bold tracking-wide uppercase text-[#061D54] sm:text-[20px]">
+              {eyebrow}
+            </span>
+          )}
+          <h2
+            className={`${eyebrow ? 'mt-1' : ''} text-[32px] font-bold leading-[1.1] text-[#061D54] sm:text-[40px] xl:text-[48px] xl:leading-[52px]`}
+          >
             {title}
           </h2>
           <div className="mt-2.5 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
           <p className="mt-5 max-w-[609px] text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px] sm:leading-[29px]">
             {description}
           </p>
+          {secondaryDescription && (
+            <p className="mt-4 max-w-[609px] text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px] sm:leading-[29px]">
+              {secondaryDescription}
+            </p>
+          )}
         </div>
       </div>
     </section>

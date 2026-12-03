@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useRef, useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 import { LandingPageDto } from '@/src/models/landingPage'
 import { ArrowRightCircleIcon, ArrowRightIcon } from '@/src/styles/icons/icons'
 
@@ -78,8 +79,9 @@ export function SolutionsSection({
             className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {solutionsCards?.map((card, idx) => (
-              <div
+              <Link
                 key={idx}
+                href={card.href || '/servicios'}
                 data-solution-card
                 className="group relative flex h-[398px] w-full max-w-[371px] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[20px] bg-white shadow-[0px_4px_4px_0px_#C5C5C5] transition-shadow duration-300"
               >
@@ -104,11 +106,11 @@ export function SolutionsSection({
                 </div>
 
                 <div className="flex justify-end px-5 pb-4">
-                  <a href={card.href} aria-label={card.title}>
+                  <span aria-hidden="true">
                     <ArrowRightCircleIcon />
-                  </a>
+                  </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
 
@@ -177,8 +179,9 @@ export function SolutionsSection({
         {/* Vista Tablet / Desktop (md+): Grid de 3 columnas con tamaño consistente con Radar (371x398) */}
         <div className="mt-12 hidden justify-items-center gap-8 md:grid md:grid-cols-3">
           {solutionsCards?.map((card, idx) => (
-            <div
+            <Link
               key={idx}
+              href={card.href || '/servicios'}
               className="group relative flex h-[398px] w-full max-w-[371px] flex-col justify-between overflow-hidden rounded-[20px] bg-white shadow-[0px_4px_4px_0px_#C5C5C5] transition-shadow duration-300 hover:shadow-[0px_12px_24px_0px_rgba(0,32,75,0.16)]"
             >
               <div>
@@ -202,11 +205,11 @@ export function SolutionsSection({
               </div>
 
               <div className="flex justify-end px-5 pb-4">
-                <a href={card.href} aria-label={card.title}>
+                <span aria-hidden="true">
                   <ArrowRightCircleIcon />
-                </a>
+                </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </section>

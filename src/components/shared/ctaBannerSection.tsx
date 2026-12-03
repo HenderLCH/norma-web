@@ -9,6 +9,7 @@ export interface CtaBannerSectionProps {
   buttonText: string
   buttonUrl: string
   imageUrl?: string
+  overlayImageUrl?: string
   splitFirstWord?: boolean
 }
 
@@ -19,12 +20,86 @@ export function CtaBannerSection({
   buttonText,
   buttonUrl,
   imageUrl,
+  overlayImageUrl,
   splitFirstWord = false,
 }: CtaBannerSectionProps) {
   const prefixWords = (titlePrefix || '').trim().split(/\s+/)
   const shouldSplit = splitFirstWord && prefixWords.length > 1
   const firstLine = shouldSplit ? prefixWords[0] : titlePrefix
   const secondLinePrefix = shouldSplit ? prefixWords.slice(1).join(' ') : ''
+
+  // Modo banner con imagen superpuesta (ej. Asistente NORMA sobresaliendo por arriba, igual que en Figma)
+  if (overlayImageUrl) {
+    return (
+      <section className="mx-auto w-full max-w-[1440px] px-4 pt-6 pb-12 lg:px-12 lg:pt-8 lg:pb-16 xl:px-[80px]">
+        <div className="relative mx-auto w-full max-w-[1262px] overflow-hidden rounded-[24px] bg-[#001D6E] lg:aspect-[1021/445] lg:overflow-visible lg:rounded-none lg:bg-transparent">
+          {/* Fondo del banner en Desktop (ocupa el 77.5% inferior con esquinas inferiores redondeadas) */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[77.5%] overflow-hidden rounded-b-[28px] bg-gradient-to-r from-[#00185E] via-[#002B8F] to-[#0034B8] lg:block">
+            {imageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={imageUrl}
+                alt=""
+                className="h-full w-full object-cover object-center"
+              />
+            )}
+          </div>
+
+          {/* Imagen superpuesta en Desktop (sobresale por encima del borde superior del banner) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={overlayImageUrl}
+            alt={`${titlePrefix} ${titleHighlight}`}
+            className="pointer-events-none absolute inset-0 hidden h-full w-full rounded-b-[28px] object-contain object-right-bottom lg:block"
+          />
+
+          {/* Cabecera visual en Mobile */}
+          <div className="relative h-[240px] w-full overflow-hidden bg-white sm:h-[300px] lg:hidden">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[76%] bg-gradient-to-r from-[#00185E] via-[#002B8F] to-[#0034B8]">
+              {imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={imageUrl}
+                  alt=""
+                  className="h-full w-full object-cover object-center"
+                />
+              )}
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={overlayImageUrl}
+              alt={`${titlePrefix} ${titleHighlight}`}
+              className="relative z-10 h-full w-full object-cover object-[85%_top]"
+            />
+          </div>
+
+          {/* Contenido de texto y botón */}
+          <div className="relative z-10 flex flex-col justify-center bg-gradient-to-b from-[#001C6B] to-[#00288A] px-6 py-8 lg:h-full lg:w-[54%] lg:bg-none lg:pt-[110px] lg:pr-4 lg:pb-8 lg:pl-12 xl:w-[630px] xl:pt-[124px] xl:pl-[68px]">
+            <h2 className="text-[30px] font-bold leading-[1.08] text-white sm:text-[38px] lg:text-[42px] xl:text-[50px] xl:leading-[53px]">
+              <span>{titlePrefix}</span>{' '}
+              <span className="text-[#02F4FF]">{titleHighlight}</span>
+            </h2>
+
+            <div className="mt-3 h-[4px] w-[38px] rounded-full bg-white" />
+
+            <p className="mt-4 max-w-[490px] text-[16px] font-normal leading-[25px] text-white/95 lg:text-[17px] lg:leading-[26px] xl:text-[18px] xl:leading-[28px]">
+              {description}
+            </p>
+
+            <div className="mt-6 flex justify-center sm:justify-start">
+              <Link
+                href={buttonUrl || '/#asesoria'}
+                className="inline-flex h-[46px] min-w-[197px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#02F4FF] px-6 text-[15px] font-semibold whitespace-nowrap text-[#061D54] shadow-lg transition hover:brightness-105 lg:text-[16px]"
+              >
+                <span>{buttonText}</span>
+                <ArrowRightIcon className="h-5 w-5 shrink-0" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="mx-auto w-full max-w-[1440px] px-0 pt-6 pb-0 lg:px-12 lg:pt-8 lg:pb-16 xl:px-[80px]">
