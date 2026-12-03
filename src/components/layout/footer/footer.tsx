@@ -1,4 +1,5 @@
 import React from 'react'
+import Link from 'next/link'
 import { getFooterData } from '@/src/datasource/footer'
 import {
   ArrowRightIcon,
@@ -6,6 +7,16 @@ import {
   LocationOutlineIcon,
   MailOutlineIcon,
 } from '@/src/styles/icons/icons'
+
+function normalizeHref(raw?: string): string {
+  const value = (raw || '').trim()
+  if (!value) return '/'
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(value)) return value
+  if (value.startsWith('#')) return `/${value}`
+  const withSlash = value.startsWith('/') ? value : `/${value}`
+  if (withSlash.toLowerCase() === '/inicio') return '/'
+  return withSlash
+}
 
 export async function Footer() {
   const footerContent = await getFooterData()
@@ -62,9 +73,9 @@ export async function Footer() {
             <ul className="mt-[17px] text-[14px] font-normal text-[#CDD9EB]">
               {footerContent.col1Links?.map((lnk, i) => (
                 <li key={i} className="leading-[32px]">
-                  <a href={lnk.href} className="transition hover:text-[#02F4FF]">
+                  <Link href={normalizeHref(lnk.href)} className="transition hover:text-[#02F4FF]">
                     {lnk.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -82,9 +93,9 @@ export async function Footer() {
             <ul className="mt-[17px] text-[14px] font-normal text-[#CDD9EB]">
               {footerContent.col2Links?.map((lnk, i) => (
                 <li key={i} className="leading-[32px]">
-                  <a href={lnk.href} className="transition hover:text-[#02F4FF]">
+                  <Link href={normalizeHref(lnk.href)} className="transition hover:text-[#02F4FF]">
                     {lnk.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -127,13 +138,13 @@ export async function Footer() {
             </div>
 
             <div className="mt-6">
-              <a
-                href={footerContent.ctaButtonUrl}
+              <Link
+                href={normalizeHref(footerContent.ctaButtonUrl)}
                 className="inline-flex h-[48px] w-[235px] max-w-full items-center justify-center gap-2 rounded-full bg-[#02F4FF] px-6 text-[16px] font-semibold whitespace-nowrap text-[#061D54] transition hover:brightness-105"
               >
                 <span>{footerContent.ctaButtonText}</span>
                 <ArrowRightIcon className="h-5 w-5 shrink-0" />
-              </a>
+              </Link>
             </div>
           </div>
         </div>
