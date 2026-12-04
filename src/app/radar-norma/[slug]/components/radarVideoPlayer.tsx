@@ -70,6 +70,7 @@ export function RadarVideoPlayer({ videoUrl, videoTitle }: RadarVideoPlayerProps
         <iframe
           src={embed.src}
           title={videoTitle || 'Video de Radar NORMA'}
+          referrerPolicy="strict-origin-when-cross-origin"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
           className="h-full w-full border-0"

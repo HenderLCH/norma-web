@@ -16,5 +16,5 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PoliticaDeCookiesPage() {
   const page = await getLegalPageBySlug('politica-de-cookies')
   if (!page) notFound()
-  return <LegalPageView page={page} showCookiePreferencesButton />
+  return <LegalPageView page={page} />
 }
