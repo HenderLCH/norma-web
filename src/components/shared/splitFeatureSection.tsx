@@ -53,11 +53,11 @@ export function SplitFeatureSection({
             {title}
           </h2>
           <div className="mt-2.5 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
-          <p className="mt-5 max-w-[609px] text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px] sm:leading-[29px]">
+          <p className="mt-5 max-w-[609px] whitespace-pre-line text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px] sm:leading-[29px]">
             {description}
           </p>
           {secondaryDescription && (
-            <p className="mt-4 max-w-[609px] text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px] sm:leading-[29px]">
+            <p className="mt-4 max-w-[609px] whitespace-pre-line text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px] sm:leading-[29px]">
               {secondaryDescription}
             </p>
           )}

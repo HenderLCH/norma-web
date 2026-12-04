@@ -2,6 +2,7 @@ import React from 'react'
 import { NavBar } from './appbar/navbar/navbar'
 import Footer from './footer/footer'
 import { ScrollToTopButton } from './scrollToTopButton'
+import { CookieConsentModal } from './cookieConsentModal'
 
 export function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -12,6 +13,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
       </main>
       <ScrollToTopButton />
       <Footer />
+      <CookieConsentModal />
     </div>
   )
 }

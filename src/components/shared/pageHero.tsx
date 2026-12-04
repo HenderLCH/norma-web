@@ -100,7 +100,7 @@ export function PageHero({
 
           <div className="mt-[10px] h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
 
-          <p className="mt-7 max-w-[621px] text-[17px] font-normal leading-[28px] text-white sm:text-[19px] sm:leading-[29px] xl:mt-[34px]">
+          <p className="mt-7 max-w-[621px] whitespace-pre-line text-[17px] font-normal leading-[28px] text-white sm:text-[19px] sm:leading-[29px] xl:mt-[34px]">
             {subtitle}
           </p>
 

@@ -1,6 +1,6 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getServiceBySlug } from '@/src/datasource/servicesPage'
+import { getServiceBySlug, getServicesCatalog } from '@/src/datasource/servicesPage'
 import { generateMetadataObject } from '@/src/components/seo/seoMetadata'
 import { PageHero } from '@/src/components/shared/pageHero'
 import { ServiceDetailContent } from './components/serviceDetailContent'
@@ -22,11 +22,16 @@ export async function generateMetadata({ params }: ServiceDetailPageProps): Prom
 
 export default async function ServiceDetailPage({ params }: ServiceDetailPageProps) {
   const { slug } = await params
-  const service = await getServiceBySlug(slug)
+  const [service, catalog] = await Promise.all([
+    getServiceBySlug(slug),
+    getServicesCatalog().catch(() => []),
+  ])
 
   if (!service) {
     notFound()
   }
+
+  const availableServices = catalog.map((s) => ({ slug: s.slug, title: s.title }))
 
   return (
     <div className="flex min-h-screen w-full flex-col items-center">
@@ -40,7 +45,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
         mobileWavePosition="right"
         titleSize="default"
       />
-      <ServiceDetailContent {...service} />
+      <ServiceDetailContent {...service} availableServices={availableServices} />
     </div>
   )
 }

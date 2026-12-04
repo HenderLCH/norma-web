@@ -51,7 +51,9 @@ export function VisionExperienceSection({
               <span className="text-[#02F4FF]">{experienceTitleHighlight}</span>
             </h2>
 
-            <p className="mt-5 max-w-[525px] text-[17px] font-normal leading-[27px] text-white xl:text-[19px] xl:leading-[29px]">
+            <div className="mt-3 h-[5px] w-[42px] rounded-full bg-[#02F4FF]" />
+
+            <p className="mt-5 max-w-[525px] whitespace-pre-line text-[17px] font-normal leading-[27px] text-white xl:text-[19px] xl:leading-[29px]">
               {experienceDescription}
             </p>
           </div>

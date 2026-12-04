@@ -1,4 +1,8 @@
-import type { ContactFormPayload, BrevoEmailResult } from '@/src/models/contact'
+import type {
+  ContactFormPayload,
+  ContactSubmissionType,
+  BrevoEmailResult,
+} from '@/src/models/contact'
 
 const BREVO_API_BASE = 'https://api.brevo.com/v3'
 
@@ -11,6 +15,12 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;')
 }
 
+function parseListId(raw?: string): number | undefined {
+  if (!raw) return undefined
+  const parsed = Number.parseInt(raw.trim(), 10)
+  return Number.isFinite(parsed) ? parsed : undefined
+}
+
 function getBrevoConfig() {
   const apiKey = process.env.BREVO_API_KEY?.trim()
   const senderEmail = process.env.BREVO_SENDER_EMAIL?.trim()
@@ -19,8 +29,6 @@ function getBrevoConfig() {
     .split(',')
     .map((e) => e.trim())
     .filter(Boolean)
-  const listIdRaw = process.env.BREVO_LIST_ID?.trim()
-  const listId = listIdRaw ? Number.parseInt(listIdRaw, 10) : undefined
 
   if (!apiKey) {
     throw new Error('Falta la variable de entorno BREVO_API_KEY en el servidor.')
@@ -37,14 +45,55 @@ function getBrevoConfig() {
     senderEmail,
     senderName,
     recipientEmails,
-    listId: Number.isFinite(listId) ? listId : undefined,
+    defaultListId: parseListId(process.env.BREVO_LIST_ID),
+    servicesListId: parseListId(process.env.BREVO_LIST_ID_SERVICIOS),
+    registrationListId: parseListId(process.env.BREVO_LIST_ID_REGISTRO),
+    communicationsListId: parseListId(process.env.BREVO_LIST_ID_COMUNICACIONES),
   }
+}
+
+function resolveSubmissionType(payload: ContactFormPayload): ContactSubmissionType {
+  if (payload.submissionType) return payload.submissionType
+  if (payload.serviceName) return 'service'
+  if (payload.mainInterest) return 'registration'
+  return 'contact'
 }
 
 export async function sendContactViaBrevo(
   payload: ContactFormPayload,
 ): Promise<BrevoEmailResult> {
   const cfg = getBrevoConfig()
+  const submissionType = resolveSubmissionType(payload)
+
+  const typeMeta: Record<
+    ContactSubmissionType,
+    { badge: string; subjectPrefix: string; tag: string; origin: string }
+  > = {
+    service: {
+      badge: 'SOLICITUD DE SERVICIO',
+      subjectPrefix: '[NORMA · Servicio]',
+      tag: 'solicitud-servicio',
+      origin: 'Solicitud de servicio',
+    },
+    registration: {
+      badge: 'REGISTRO ÚNETE A NORMA',
+      subjectPrefix: '[NORMA · Registro]',
+      tag: 'registro-unete',
+      origin: 'Registro Únete a NORMA',
+    },
+    contact: {
+      badge: 'CONSULTA WEB',
+      subjectPrefix: '[NORMA · Web]',
+      tag: 'contacto-web',
+      origin: 'Contacto Web',
+    },
+  }
+
+  const meta = typeMeta[submissionType]
+  const tags = [meta.tag]
+  if (payload.acceptedCommunications) {
+    tags.push('acepta-comunicaciones')
+  }
 
   const safeName = escapeHtml(payload.fullName)
   const safeEmail = escapeHtml(payload.email)
@@ -52,29 +101,48 @@ export async function sendContactViaBrevo(
   const safeProfile = payload.profileType ? escapeHtml(payload.profileType) : 'General'
   const safeSubject = payload.subject
     ? escapeHtml(payload.subject)
-    : `Nueva consulta web de ${safeName}`
+    : `Nueva solicitud de ${safeName}`
   const safeMessage = escapeHtml(payload.message).replace(/\n/g, '<br />')
+
+  const extraRows = [
+    payload.serviceName
+      ? `<p style="margin: 0 0 10px;"><strong>Servicio solicitado:</strong> ${escapeHtml(payload.serviceName)}</p>`
+      : '',
+    payload.mainInterest
+      ? `<p style="margin: 0 0 10px;"><strong>Interés principal:</strong> ${escapeHtml(payload.mainInterest)}</p>`
+      : '',
+    payload.howDidYouHear
+      ? `<p style="margin: 0 0 10px;"><strong>¿Cómo se enteró?:</strong> ${escapeHtml(payload.howDidYouHear)}</p>`
+      : '',
+    submissionType === 'registration'
+      ? `<p style="margin: 0 0 10px;"><strong>Acepta comunicaciones / Academia:</strong> ${payload.acceptedCommunications ? 'Sí (agregado a lista de comunicaciones)' : 'No'}</p>`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('')
 
   const htmlContent = `
     <div style="font-family: Arial, Helvetica, sans-serif; color: #061D54; max-width: 600px; margin: 0 auto; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden;">
       <div style="background: linear-gradient(90deg, #061D54 0%, #0D40BA 100%); padding: 24px; color: #FFFFFF;">
-        <h2 style="margin: 0; font-size: 20px;">Nueva solicitud desde NORMA Web</h2>
+        <span style="display: inline-block; background: #02F4FF; color: #061D54; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.5px;">${meta.badge}</span>
+        <h2 style="margin: 12px 0 0; font-size: 20px;">Nueva solicitud desde NORMA Web</h2>
         <p style="margin: 6px 0 0; font-size: 13px; color: #02F4FF;">${safeSubject}</p>
       </div>
       <div style="padding: 24px; background: #FFFFFF; font-size: 14px; line-height: 1.6; color: #141414;">
         <p style="margin: 0 0 10px;"><strong>Nombre:</strong> ${safeName}</p>
         <p style="margin: 0 0 10px;"><strong>Correo:</strong> ${safeEmail}</p>
         <p style="margin: 0 0 10px;"><strong>Teléfono:</strong> ${safePhone}</p>
-        <p style="margin: 0 0 16px;"><strong>Perfil / Servicio:</strong> ${safeProfile}</p>
-        <div style="padding: 16px; background: #F8FAFC; border-left: 4px solid #02F4FF; border-radius: 6px;">
-          <p style="margin: 0 0 6px; font-weight: bold; color: #061D54;">Mensaje:</p>
+        <p style="margin: 0 0 10px;"><strong>Tipo de cliente / perfil:</strong> ${safeProfile}</p>
+        ${extraRows}
+        <div style="margin-top: 16px; padding: 16px; background: #F8FAFC; border-left: 4px solid #02F4FF; border-radius: 6px;">
+          <p style="margin: 0 0 6px; font-weight: bold; color: #061D54;">Detalle:</p>
           <p style="margin: 0;">${safeMessage}</p>
         </div>
       </div>
     </div>
   `
 
-  // 1. Enviar correo transaccional al equipo de NORMA
+  // 1. Enviar correo transaccional etiquetado en Brevo
   const emailRes = await fetch(`${BREVO_API_BASE}/smtp/email`, {
     method: 'POST',
     headers: {
@@ -82,6 +150,7 @@ export async function sendContactViaBrevo(
       'content-type': 'application/json',
       'api-key': cfg.apiKey,
     },
+    signal: AbortSignal.timeout(12000),
     body: JSON.stringify({
       sender: {
         name: cfg.senderName,
@@ -92,8 +161,9 @@ export async function sendContactViaBrevo(
         email: payload.email,
         name: payload.fullName,
       },
-      subject: `[NORMA Web] ${payload.subject?.trim() || `Consulta de ${payload.fullName}`}`,
+      subject: `${meta.subjectPrefix} ${payload.subject?.trim() || `Consulta de ${payload.fullName}`}`,
       htmlContent,
+      tags,
     }),
   })
 
@@ -104,15 +174,16 @@ export async function sendContactViaBrevo(
 
   const emailData = (await emailRes.json().catch(() => ({}))) as { messageId?: string }
 
-  // 2. Registrar / actualizar contacto en Brevo CRM (no bloquea el envío si falla)
+  // 2. Registrar / actualizar contacto y segmentarlo por lista en Brevo CRM
   let contactSynced = false
   try {
     const [firstName, ...restName] = payload.fullName.trim().split(/\s+/)
     const lastName = restName.join(' ')
 
-    const attributes: Record<string, string> = {
+    const attributes: Record<string, string | boolean> = {
       NOMBRE: firstName || payload.fullName,
       FIRSTNAME: firstName || payload.fullName,
+      ORIGEN: meta.origin,
     }
     if (lastName) {
       attributes.APELLIDOS = lastName
@@ -120,22 +191,61 @@ export async function sendContactViaBrevo(
     }
     if (payload.phone) {
       attributes.TELEFONO = payload.phone
+      const e164 = '+' + payload.phone.replace(/\D/g, '')
+      if (e164.length >= 10 && e164.length <= 16) {
+        attributes.SMS = e164
+      }
+    }
+    if (payload.profileType) {
+      attributes.TIPO_CLIENTE = payload.profileType
+    }
+    if (payload.mainInterest || payload.serviceName) {
+      attributes.INTERES = payload.mainInterest || payload.serviceName || ''
+    }
+    if (payload.howDidYouHear) {
+      attributes.COMO_SE_ENTERO = payload.howDidYouHear
+    }
+    if (submissionType === 'registration') {
+      attributes.ACEPTA_COMUNICACIONES = Boolean(payload.acceptedCommunications)
     }
 
-    const contactRes = await fetch(`${BREVO_API_BASE}/contacts`, {
-      method: 'POST',
-      headers: {
-        accept: 'application/json',
-        'content-type': 'application/json',
-        'api-key': cfg.apiKey,
-      },
-      body: JSON.stringify({
-        email: payload.email,
-        attributes,
-        ...(cfg.listId ? { listIds: [cfg.listId] } : {}),
-        updateEnabled: true,
-      }),
-    })
+    const listIds: number[] = []
+    if (submissionType === 'service') {
+      const target = cfg.servicesListId ?? cfg.defaultListId
+      if (target) listIds.push(target)
+    } else if (submissionType === 'registration') {
+      const regList = cfg.registrationListId ?? cfg.defaultListId
+      if (regList) listIds.push(regList)
+      if (payload.acceptedCommunications && cfg.communicationsListId) {
+        listIds.push(cfg.communicationsListId)
+      }
+    } else if (cfg.defaultListId) {
+      listIds.push(cfg.defaultListId)
+    }
+
+    const postContact = async (attrs: Record<string, string | boolean>) =>
+      fetch(`${BREVO_API_BASE}/contacts`, {
+        method: 'POST',
+        headers: {
+          accept: 'application/json',
+          'content-type': 'application/json',
+          'api-key': cfg.apiKey,
+        },
+        signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({
+          email: payload.email,
+          attributes: attrs,
+          ...(listIds.length > 0 ? { listIds } : {}),
+          updateEnabled: true,
+        }),
+      })
+
+    let contactRes = await postContact(attributes)
+    // Si SMS está duplicado en otro correo de prueba en Brevo, reintentar sin SMS para no perder el contacto ni las listas
+    if (!contactRes.ok && attributes.SMS) {
+      const { SMS: _ignored, ...attrsWithoutSms } = attributes
+      contactRes = await postContact(attrsWithoutSms)
+    }
 
     contactSynced = contactRes.ok
   } catch {

@@ -1,0 +1,210 @@
+{
+  "seo": {
+    "metaTitle": "Únete a NORMA — Registro",
+    "metaDescription": "Forma parte de nuestra comunidad y accede a asesoría especializada, contenido de valor y actividades exclusivas."
+  },
+  "hero": {
+    "titleLine1": "Únete a",
+    "titleHighlight": "NORMA",
+    "subtitle": "Forma parte de nuestra comunidad y accede a asesoría especializada, contenido de valor y actividades exclusivas.",
+    "backgroundImage": "/images/unete-bg.png"
+  },
+  "form": {
+    "title": "Regístrate en NORMA",
+    "subtitle": "Completa tus datos y sé parte de nuestra comunidad.",
+    "sectionTitle": "Tus datos",
+    "fields": {
+      "fullName": {
+        "label": "Nombre y apellido",
+        "placeholder": "Ingresa tu nombre y apellido...",
+        "required": true
+      },
+      "email": {
+        "label": "Correo electrónico",
+        "placeholder": "tucorreo@ejemplo.com",
+        "required": true
+      },
+      "phone": {
+        "label": "Teléfono",
+        "defaultCountryCode": "VE",
+        "required": true
+      },
+      "registrationType": {
+        "label": "Tipo de registro",
+        "placeholder": "Selecciona una opción",
+        "required": true,
+        "options": [
+          "Persona natural",
+          "Empresa",
+          "Profesional"
+        ]
+      },
+      "mainInterest": {
+        "label": "Interés principal",
+        "placeholder": "Selecciona una opción",
+        "required": true,
+        "options": [
+          "Asesoría legal y mercantil",
+          "Gestión contable y tributaria",
+          "Planificación financiera y administrativa",
+          "Acompañamiento integral",
+          "Academia NORMA (cursos y talleres)",
+          "Radar NORMA (actualidad y normativa)"
+        ]
+      },
+      "howDidYouHear": {
+        "label": "¿Cómo te enteraste de NORMA?",
+        "optionalLabel": "(opcional)",
+        "placeholder": "Selecciona una opción",
+        "required": false,
+        "options": [
+          "Redes sociales (Instagram, LinkedIn, TikTok)",
+          "Búsqueda en Google",
+          "Recomendación de un conocido o colega",
+          "Evento o charla de NORMA",
+          "Otro"
+        ]
+      }
+    },
+    "consent": {
+      "label": "Acepto recibir comunicaciones de NORMA sobre esta y futuras actividades de la Academia.",
+      "termsPrefix": "Al registrarte, aceptas nuestros",
+      "termsLinkText": "Términos y condiciones",
+      "termsLinkUrl": "/terminos-y-condiciones",
+      "privacyConnector": "y la",
+      "privacyLinkText": "Política de privacidad.",
+      "privacyLinkUrl": "/politica-de-privacidad"
+    },
+    "submitButtonText": "Registrarme en NORMA",
+    "submittingButtonText": "Registrando..."
+  },
+  "countries": [
+    {
+      "code": "VE",
+      "name": "Venezuela",
+      "dialCode": "+58",
+      "minDigits": 10,
+      "maxDigits": 10,
+      "stripLeadingZero": true,
+      "placeholder": "414-0000000",
+      "pattern": "^(4(12|14|16|24|26)|2\\d{2})\\d{7}$",
+      "example": "414-7139350"
+    },
+    {
+      "code": "CO",
+      "name": "Colombia",
+      "dialCode": "+57",
+      "minDigits": 10,
+      "maxDigits": 10,
+      "stripLeadingZero": false,
+      "placeholder": "300 000 0000",
+      "pattern": "^[36]\\d{9}$",
+      "example": "3001234567"
+    },
+    {
+      "code": "US",
+      "name": "Estados Unidos",
+      "dialCode": "+1",
+      "minDigits": 10,
+      "maxDigits": 10,
+      "stripLeadingZero": false,
+      "placeholder": "305 000 0000",
+      "pattern": "^[2-9]\\d{9}$",
+      "example": "3051234567"
+    },
+    {
+      "code": "ES",
+      "name": "España",
+      "dialCode": "+34",
+      "minDigits": 9,
+      "maxDigits": 9,
+      "stripLeadingZero": false,
+      "placeholder": "600 000 000",
+      "pattern": "^[6789]\\d{8}$",
+      "example": "612345678"
+    },
+    {
+      "code": "MX",
+      "name": "México",
+      "dialCode": "+52",
+      "minDigits": 10,
+      "maxDigits": 10,
+      "stripLeadingZero": false,
+      "placeholder": "55 0000 0000",
+      "pattern": "^\\d{10}$",
+      "example": "5512345678"
+    },
+    {
+      "code": "PA",
+      "name": "Panamá",
+      "dialCode": "+507",
+      "minDigits": 8,
+      "maxDigits": 8,
+      "stripLeadingZero": false,
+      "placeholder": "6000-0000",
+      "pattern": "^\\d{8}$",
+      "example": "61234567"
+    },
+    {
+      "code": "CL",
+      "name": "Chile",
+      "dialCode": "+56",
+      "minDigits": 9,
+      "maxDigits": 9,
+      "stripLeadingZero": false,
+      "placeholder": "9 0000 0000",
+      "pattern": "^\\d{9}$",
+      "example": "912345678"
+    },
+    {
+      "code": "AR",
+      "name": "Argentina",
+      "dialCode": "+54",
+      "minDigits": 10,
+      "maxDigits": 10,
+      "stripLeadingZero": true,
+      "placeholder": "11 0000 0000",
+      "pattern": "^\\d{10}$",
+      "example": "1112345678"
+    },
+    {
+      "code": "PE",
+      "name": "Perú",
+      "dialCode": "+51",
+      "minDigits": 9,
+      "maxDigits": 9,
+      "stripLeadingZero": false,
+      "placeholder": "900 000 000",
+      "pattern": "^\\d{9}$",
+      "example": "912345678"
+    },
+    {
+      "code": "EC",
+      "name": "Ecuador",
+      "dialCode": "+593",
+      "minDigits": 9,
+      "maxDigits": 9,
+      "stripLeadingZero": true,
+      "placeholder": "99 000 0000",
+      "pattern": "^\\d{9}$",
+      "example": "991234567"
+    },
+    {
+      "code": "DO",
+      "name": "República Dominicana",
+      "dialCode": "+1",
+      "minDigits": 10,
+      "maxDigits": 10,
+      "stripLeadingZero": false,
+      "placeholder": "809 000 0000",
+      "pattern": "^(809|829|849)\\d{7}$",
+      "example": "8091234567"
+    }
+  ],
+  "confirmationModal": {
+    "title": "¡Registro enviado!",
+    "subtitle": "Hemos recibido tus datos correctamente.",
+    "notice": "Enviaremos un correo con la confirmación de tu preregistro y los próximos pasos.",
+    "buttonText": "Aceptar"
+  }
+}

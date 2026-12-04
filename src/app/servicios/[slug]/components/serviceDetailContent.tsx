@@ -1,9 +1,14 @@
 import React from 'react'
-import Link from 'next/link'
 import { ServiceDetailDto } from '@/src/models/servicesPage'
-import { ArrowRightCircleIcon, ArrowRightIcon } from '@/src/styles/icons/icons'
+import { ArrowRightCircleIcon } from '@/src/styles/icons/icons'
+import { ServiceRequestTrigger } from './serviceRequestModal'
+
+interface ServiceDetailContentProps extends ServiceDetailDto {
+  availableServices?: { slug: string; title: string }[]
+}
 
 export function ServiceDetailContent({
+  title,
   iconUrl,
   includesTitle,
   includesDescription,
@@ -18,9 +23,9 @@ export function ServiceDetailContent({
   ctaTitlePrefix,
   ctaTitleHighlight,
   ctaButtonText,
-  ctaButtonUrl,
   ctaImageUrl,
-}: ServiceDetailDto) {
+  availableServices = [],
+}: ServiceDetailContentProps) {
   return (
     <section className="mx-auto w-full max-w-[1440px] px-6 py-14 lg:px-12 xl:px-[90px]">
       <div className="grid gap-12 lg:grid-cols-[1.55fr_1fr] lg:items-start xl:gap-16">
@@ -32,7 +37,7 @@ export function ServiceDetailContent({
               {includesTitle}
             </h2>
             <div className="mt-2.5 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
-            <p className="mt-5 max-w-[760px] text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px] sm:leading-[29px]">
+            <p className="mt-5 max-w-[760px] whitespace-pre-line text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px] sm:leading-[29px]">
               {includesDescription}
             </p>
           </div>
@@ -86,13 +91,11 @@ export function ServiceDetailContent({
               <div className="mt-2 h-[5px] w-[40px] rounded-full bg-white" />
 
               <div className="mt-6 flex justify-center sm:justify-start">
-                <Link
-                  href={ctaButtonUrl || '/#asesoria'}
-                  className="inline-flex h-[46px] w-fit items-center justify-center gap-2 rounded-full bg-[#02F4FF] px-5 text-[14px] font-semibold whitespace-nowrap text-[#061D54] shadow-lg transition hover:brightness-105 sm:h-[48px] sm:px-6 sm:text-[15px]"
-                >
-                  <span>{ctaButtonText}</span>
-                  <ArrowRightIcon className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
-                </Link>
+                <ServiceRequestTrigger
+                  buttonText={ctaButtonText}
+                  defaultServiceTitle={title}
+                  availableServices={availableServices}
+                />
               </div>
             </div>
           </div>
@@ -154,7 +157,7 @@ export function ServiceDetailContent({
             </h3>
             <div className="mt-1.5 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
 
-            <p className="mt-4 text-justify text-[14px] font-normal leading-[22px] text-[#141414]">
+            <p className="mt-4 whitespace-pre-line text-justify text-[14px] font-normal leading-[22px] text-[#141414]">
               {importantInfoText}
             </p>
           </div>

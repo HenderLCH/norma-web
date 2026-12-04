@@ -1,0 +1,52 @@
+{
+  "alwaysShowForTesting": true,
+  "consentVersion": 1,
+  "cookieName": "norma_cookie_consent",
+  "cookieMaxAgeSeconds": 31536000,
+  "banner": {
+    "title": "Uso de cookies",
+    "descriptionPrefix": "Utilizamos cookies para mejorar tu experiencia de navegación, analizar el uso del sitio y ofrecerte contenido y servicios de interés, de acuerdo con nuestra ",
+    "policyLinkText": "Política de Cookies.",
+    "policyLinkUrl": "/politica-de-cookies",
+    "acceptAllText": "Aceptar todas",
+    "configureText": "Configurar preferencias",
+    "rejectOptionalText": "Rechazar opcionales",
+    "iconUrl": "/images/cookie-icon.png"
+  },
+  "preferences": {
+    "title": "Preferencias de cookies",
+    "cancelText": "Cancelar",
+    "saveText": "Guardar preferencias",
+    "alwaysActiveLabel": "Siempre activas",
+    "categories": [
+      {
+        "key": "necessary",
+        "title": "Cookies necesarias",
+        "description": "Son esenciales para el funcionamiento del sitio y no se pueden desactivar.",
+        "required": true,
+        "defaultEnabled": true
+      },
+      {
+        "key": "analytics",
+        "title": "Cookies de análisis",
+        "description": "Nos ayudan a entender cómo se usa el sitio para mejorarlo.",
+        "required": false,
+        "defaultEnabled": true
+      },
+      {
+        "key": "personalization",
+        "title": "Cookies de personalización",
+        "description": "Permiten recordar tus preferencias (por ejemplo, idioma o región) y ofrecerte una mejor experiencia.",
+        "required": false,
+        "defaultEnabled": true
+      },
+      {
+        "key": "marketing",
+        "title": "Cookies de marketing (opcionales)",
+        "description": "Se utilizan para mostrarte contenido y actividades de interés, según tu navegación.",
+        "required": false,
+        "defaultEnabled": false
+      }
+    ]
+  }
+}

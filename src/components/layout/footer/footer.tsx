@@ -155,7 +155,23 @@ export async function Footer() {
         {/* Copyright y Enlaces Legales */}
         <div className="mt-6 flex flex-col justify-between gap-3 text-[14px] font-normal text-white sm:flex-row sm:items-center">
           <p>{footerContent.copyrightText}</p>
-          <p className="whitespace-pre-wrap sm:text-right">{footerContent.legalLinksText}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:justify-end">
+            <Link href="/politica-de-cookies" className="transition hover:text-[#02F4FF]">
+              Política de cookies
+            </Link>
+            <span aria-hidden="true" className="text-[#02F4FF]/50">
+              |
+            </span>
+            <Link href="/politica-de-privacidad" className="transition hover:text-[#02F4FF]">
+              Política de privacidad
+            </Link>
+            <span aria-hidden="true" className="text-[#02F4FF]/50">
+              |
+            </span>
+            <Link href="/terminos-y-condiciones" className="transition hover:text-[#02F4FF]">
+              Términos y condiciones
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
