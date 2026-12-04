@@ -12,6 +12,7 @@ export interface PageHeroProps {
   heroImageUrl?: string
   heroWaveUrl?: string
   imagePosition?: 'left' | 'right'
+  mobileWavePosition?: 'left' | 'right'
   showDecorativeBars?: boolean
   titleSize?: 'default' | 'large'
 }
@@ -26,6 +27,7 @@ export function PageHero({
   heroImageUrl,
   heroWaveUrl,
   imagePosition = 'right',
+  mobileWavePosition = 'left',
   showDecorativeBars = false,
   titleSize = 'default',
 }: PageHeroProps) {
@@ -140,7 +142,9 @@ export function PageHero({
             <img
               src={heroWaveUrl}
               alt={`${titlePrefix} ${titleHighlight}`}
-              className="h-full w-full object-cover object-[18%_35%]"
+              className={`h-full w-full object-cover ${
+                mobileWavePosition === 'right' ? 'object-[85%_center]' : 'object-[18%_35%]'
+              }`}
             />
           </div>
         )}

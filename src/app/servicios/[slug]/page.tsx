@@ -37,6 +37,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
         heroImageUrl={service.heroImageUrl}
         heroWaveUrl={service.heroWaveUrl}
         imagePosition="right"
+        mobileWavePosition="right"
         titleSize="default"
       />
       <ServiceDetailContent {...service} />

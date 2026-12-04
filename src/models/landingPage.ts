@@ -1,3 +1,5 @@
+import type { RadarArticleDto } from './radarPage'
+
 export const CMS_URL = (process.env.NEXT_PUBLIC_CMS_URL || 'http://localhost:3000').replace(/\/$/, '')
 
 export interface NavLinkDto {
@@ -121,7 +123,8 @@ export interface LandingPageDto {
   radarSubtitle: string
   radarCtaText: string
   radarCtaUrl: string
-  radarCards: RadarCardDto[]
+  featuredRadarArticles?: (RadarArticleDto | number | string)[]
+  radarCards?: RadarCardDto[]
 
   academyTitleStart: string
   academyTitleHighlight: string
