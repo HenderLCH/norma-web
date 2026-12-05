@@ -80,7 +80,7 @@ export function CtaBannerSection({
               <span className="text-[#02F4FF]">{titleHighlight}</span>
             </h2>
 
-            <div className="mt-3 h-[4px] w-[38px] rounded-full bg-white" />
+            <div className="mt-3 h-[5px] w-[46px] rounded-full bg-[#02F4FF]" />
 
             <p className="mt-4 max-w-[490px] whitespace-pre-line text-[16px] font-normal leading-[25px] text-white/95 lg:text-[17px] lg:leading-[26px] xl:text-[18px] xl:leading-[28px]">
               {description}

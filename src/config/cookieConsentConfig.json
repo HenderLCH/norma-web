@@ -1,5 +1,5 @@
 {
-  "alwaysShowForTesting": true,
+  "alwaysShowForTesting": false,
   "consentVersion": 1,
   "cookieName": "norma_cookie_consent",
   "cookieMaxAgeSeconds": 31536000,
