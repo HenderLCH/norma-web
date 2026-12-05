@@ -26,7 +26,7 @@ declare global {
 
 const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ''
 
-const CLIENT_TYPES = ['Persona natural', 'Empresa', 'Profesional']
+const CLIENT_TYPES = ['Persona natural', 'Profesional', 'Empresa']
 const VE_PHONE_REGEX = /^(4(12|14|16|24|26)|2\d{2})\d{7}$/
 
 function formatVePhoneInput(raw: string): string {

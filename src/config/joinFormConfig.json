@@ -35,8 +35,8 @@
         "required": true,
         "options": [
           "Persona natural",
-          "Empresa",
-          "Profesional"
+          "Profesional",
+          "Empresa"
         ]
       },
       "mainInterest": {
