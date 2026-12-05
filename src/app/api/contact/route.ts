@@ -81,31 +81,44 @@ export async function POST(req: NextRequest) {
     const phone = String(body.phone || '').trim()
     const countryCode = String(body.countryCode || '').trim().toUpperCase()
     const profileType = String(body.profileType || '').trim()
+    const company = String(body.company || '').trim()
     const serviceName = String(body.serviceName || '').trim()
+    const eventTitle = String(body.eventTitle || '').trim()
     const mainInterest = String(body.mainInterest || '').trim()
     const howDidYouHear = String(body.howDidYouHear || '').trim()
     const acceptedCommunications = Boolean(body.acceptedCommunications)
     const subject =
       String(body.subject || '').trim() ||
-      (serviceName
-        ? `Solicitud de servicio: ${serviceName}`
-        : mainInterest
-          ? `Nuevo registro Únete a NORMA: ${fullName}`
-          : '')
+      (eventTitle
+        ? `Inscripción Academia: ${eventTitle}`
+        : serviceName
+          ? `Solicitud de servicio: ${serviceName}`
+          : mainInterest
+            ? `Nuevo registro Únete a NORMA: ${fullName}`
+            : '')
     const rawMessage = String(body.message || '').trim()
     const message =
       rawMessage ||
-      (serviceName
-        ? `Solicitud de servicio: ${serviceName}${profileType ? `\nTipo de cliente: ${profileType}` : ''}${phone ? `\nTeléfono: ${phone}` : ''}`
-        : mainInterest
-          ? [
-              `Registro desde Únete a NORMA`,
-              `Tipo de registro: ${profileType || 'No indicado'}`,
-              `Interés principal: ${mainInterest}`,
-              `Cómo se enteró: ${howDidYouHear || 'No indicado'}`,
-              `Acepta comunicaciones: ${acceptedCommunications ? 'Sí' : 'No'}`,
-            ].join('\n')
-          : '')
+      (eventTitle
+        ? [
+            `Inscripción en actividad de Academia NORMA: ${eventTitle}`,
+            `Tipo de cliente: ${profileType || 'No indicado'}`,
+            company ? `Empresa u organización: ${company}` : '',
+            `Acepta comunicaciones: ${acceptedCommunications ? 'Sí' : 'No'}`,
+          ]
+            .filter(Boolean)
+            .join('\n')
+        : serviceName
+          ? `Solicitud de servicio: ${serviceName}${profileType ? `\nTipo de cliente: ${profileType}` : ''}${phone ? `\nTeléfono: ${phone}` : ''}`
+          : mainInterest
+            ? [
+                `Registro desde Únete a NORMA`,
+                `Tipo de registro: ${profileType || 'No indicado'}`,
+                `Interés principal: ${mainInterest}`,
+                `Cómo se enteró: ${howDidYouHear || 'No indicado'}`,
+                `Acepta comunicaciones: ${acceptedCommunications ? 'Sí' : 'No'}`,
+              ].join('\n')
+            : '')
 
     // Verificación reCAPTCHA v3 (activa automáticamente cuando RECAPTCHA_SECRET_KEY está definido)
     const recaptchaValid = await verifyRecaptchaV3(String(body.recaptchaToken || '').trim())
@@ -178,7 +191,7 @@ export async function POST(req: NextRequest) {
 
     const submissionType =
       body.submissionType ||
-      (serviceName ? 'service' : mainInterest ? 'registration' : 'contact')
+      (eventTitle ? 'academy' : serviceName ? 'service' : mainInterest ? 'registration' : 'contact')
 
     const result = await sendContactViaBrevo({
       submissionType,
@@ -187,7 +200,9 @@ export async function POST(req: NextRequest) {
       phone: phone.slice(0, 40),
       countryCode,
       profileType: profileType.slice(0, 120),
+      company: company.slice(0, 120),
       serviceName: serviceName.slice(0, 120),
+      eventTitle: eventTitle.slice(0, 180),
       mainInterest: mainInterest.slice(0, 120),
       howDidYouHear: howDidYouHear.slice(0, 120),
       acceptedCommunications,

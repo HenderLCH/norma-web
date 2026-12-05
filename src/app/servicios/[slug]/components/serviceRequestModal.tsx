@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ArrowRightIcon } from '@/src/styles/icons/icons'
 
 interface ServiceOption {
@@ -253,17 +254,19 @@ export function ServiceRequestTrigger({
         <ArrowRightIcon className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
       </button>
 
-      {isOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="service-modal-title"
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) resetAndClose()
-          }}
-        >
-          <div className="relative max-h-[92vh] w-full max-w-[747px] overflow-y-auto rounded-[28px] border-2 border-[#02F4FF] bg-white px-6 py-8 shadow-2xl sm:rounded-[34px] sm:px-12 sm:py-10">
+      {isOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="service-modal-title"
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-3 backdrop-blur-[2px] sm:p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) resetAndClose()
+            }}
+          >
+          <div className="relative max-h-[92vh] w-full max-w-[calc(100vw-24px)] overflow-x-hidden overflow-y-auto rounded-[24px] border-2 border-[#02F4FF] bg-white px-4 py-6 shadow-2xl sm:max-w-[747px] sm:rounded-[34px] sm:px-12 sm:py-10">
             {/* Botón Cerrar */}
             <button
               type="button"
@@ -331,42 +334,24 @@ export function ServiceRequestTrigger({
                   </p>
                 </div>
 
-                {/* Fila: Selecciona el servicio */}
-                <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-center sm:gap-5">
-                  <label
-                    htmlFor="modal-service-select"
-                    className="text-[15px] font-bold text-[#00204B]"
-                  >
-                    Selecciona el servicio
-                  </label>
-                  <div className="relative w-full sm:w-[270px]">
-                    <select
-                      id="modal-service-select"
-                      value={selectedService}
-                      onChange={(e) => setSelectedService(e.target.value)}
-                      required
-                      className="h-[52px] w-full appearance-none rounded-[12px] border border-[#9CA3AF] bg-white pr-10 pl-4 text-[14.5px] text-[#374151] outline-none transition focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
-                    >
-                      {serviceOptions.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2">
-                      <ChevronDownIcon />
-                    </span>
+                {/* Fila fija: Servicio seleccionado */}
+                <div className="mt-6 flex flex-col items-center gap-2 sm:mt-7 sm:flex-row sm:justify-center sm:gap-4">
+                  <span className="text-[14.5px] font-bold text-[#00204B] sm:text-[15px]">
+                    Servicio seleccionado
+                  </span>
+                  <div className="flex min-h-[46px] w-full items-center justify-center rounded-[12px] border border-[#02F4FF] bg-[#F2FEFF] px-4 py-2 text-center text-[14.5px] font-semibold text-[#00204B] sm:w-auto sm:min-w-[240px]">
+                    {defaultServiceTitle}
                   </div>
                 </div>
 
                 {/* Sección Tus datos */}
-                <div className="mt-8">
-                  <h3 className="text-[24px] font-bold leading-tight text-[#00204B] sm:text-[28px]">
+                <div className="mt-7 sm:mt-8">
+                  <h3 className="text-[22px] font-bold leading-tight text-[#00204B] sm:text-[28px]">
                     Tus datos
                   </h3>
                   <div className="mt-1 h-[5px] w-[42px] rounded-full bg-[#02F4FF]" />
 
-                  <div className="mt-6 grid gap-5 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-6">
+                  <div className="mt-5 grid min-w-0 gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-6">
                     {/* Nombre y apellido */}
                     <div>
                       <label
@@ -477,11 +462,11 @@ export function ServiceRequestTrigger({
                 )}
 
                 {/* Botón Enviar solicitud */}
-                <div className="mt-8 flex justify-center">
+                <div className="mt-7 flex justify-center sm:mt-8">
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex h-[50px] min-w-[235px] cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#02F4FF] px-8 text-[16px] font-semibold text-[#061D54] shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex h-[50px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#02F4FF] px-6 text-[15.5px] font-semibold text-[#061D54] shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-[235px] sm:px-8 sm:text-[16px]"
                   >
                     <span>{submitting ? 'Enviando...' : 'Enviar solicitud'}</span>
                     {!submitting && <ArrowRightIcon className="h-5 w-5 shrink-0" />}
@@ -490,8 +475,9 @@ export function ServiceRequestTrigger({
               </form>
             )}
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </>
   )
 }

@@ -352,7 +352,7 @@ export function JoinNormaForm() {
 
   return (
     <>
-      <div className="w-full rounded-[28px] border-2 border-[#02F4FF] bg-white px-6 py-8 shadow-[0px_12px_40px_rgba(0,16,56,0.35)] sm:rounded-[36px] sm:px-10 sm:py-10 lg:px-12">
+      <div className="w-full overflow-hidden rounded-[24px] border-2 border-[#02F4FF] bg-white px-4 py-6 shadow-[0px_12px_40px_rgba(0,16,56,0.35)] sm:rounded-[36px] sm:px-10 sm:py-10 lg:px-12">
         <form onSubmit={handleSubmit} noValidate>
           {/* Honeypot anti-bots */}
           <input
@@ -384,7 +384,7 @@ export function JoinNormaForm() {
             </h3>
             <div className="mt-1 h-[4px] w-[42px] rounded-full bg-[#02F4FF]" />
 
-            <div className="mt-5 grid gap-5 sm:grid-cols-2 sm:gap-x-7 sm:gap-y-5">
+            <div className="mt-5 grid min-w-0 gap-4 sm:grid-cols-2 sm:gap-x-7 sm:gap-y-5">
               {/* Nombre y apellido */}
               <div>
                 <label
@@ -456,7 +456,7 @@ export function JoinNormaForm() {
                   {countryMenuOpen && (
                     <ul
                       role="listbox"
-                      className="absolute top-[54px] left-0 z-30 max-h-[240px] w-[240px] overflow-y-auto rounded-[14px] border border-[#02F4FF] bg-white py-1.5 shadow-xl"
+                      className="absolute top-[54px] left-0 z-30 max-h-[240px] w-[240px] max-w-[calc(100vw-48px)] overflow-y-auto rounded-[14px] border border-[#02F4FF] bg-white py-1.5 shadow-xl"
                     >
                       {countries.map((c) => (
                         <li key={c.code}>
@@ -621,7 +621,7 @@ export function JoinNormaForm() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex h-[48px] min-w-[245px] cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#02F4FF] px-8 text-[15.5px] font-semibold text-[#061D54] shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex h-[48px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#02F4FF] px-6 text-[15px] font-semibold text-[#061D54] shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-[245px] sm:px-8 sm:text-[15.5px]"
               >
                 <span>{submitting ? form.submittingButtonText : form.submitButtonText}</span>
                 {!submitting && <ArrowRightIcon className="h-5 w-5 shrink-0" />}

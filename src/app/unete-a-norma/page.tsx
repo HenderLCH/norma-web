@@ -33,21 +33,21 @@ export default async function UnetePage() {
         />
       )}
 
-      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] items-start gap-10 px-6 pt-12 pb-16 lg:grid-cols-[0.82fr_1.18fr] lg:px-12 lg:pt-14 lg:pb-20 xl:px-[85px]">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] items-start gap-8 px-4 pt-10 pb-14 sm:px-6 lg:grid-cols-[0.82fr_1.18fr] lg:gap-10 lg:px-12 lg:pt-14 lg:pb-20 xl:px-[85px]">
         {/* Columna Izquierda: Título Únete a NORMA + subtítulo (desde Backoffice) */}
-        <div className="lg:pt-6">
-          <h1 className="text-[48px] font-bold leading-[1.02] text-white sm:text-[60px] xl:text-[72px]">
+        <div className="min-w-0 lg:pt-6">
+          <h1 className="text-[40px] font-bold leading-[1.04] text-white sm:text-[56px] xl:text-[72px]">
             <span className="block">{data.heroTitleLine1}</span>
             <span className="block text-[#02F4FF]">{data.heroTitleHighlight}</span>
           </h1>
           <div className="mt-3 h-[4px] w-[42px] rounded-full bg-white" />
-          <p className="mt-6 max-w-[440px] text-[18px] font-normal leading-[1.55] text-white/95 sm:text-[20px]">
+          <p className="mt-5 max-w-[440px] whitespace-pre-line text-[16.5px] font-normal leading-[1.55] text-white/95 sm:mt-6 sm:text-[20px]">
             {data.heroSubtitle}
           </p>
         </div>
 
         {/* Columna Derecha: Tarjeta del Formulario (desde joinFormConfig.json) */}
-        <div className="w-full lg:ml-auto lg:max-w-[740px]">
+        <div className="min-w-0 w-full lg:ml-auto lg:max-w-[740px]">
           <JoinNormaForm />
         </div>
       </div>

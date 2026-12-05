@@ -1,4 +1,5 @@
 import React from 'react'
+import Link from 'next/link'
 import { LandingPageDto } from '@/src/models/landingPage'
 import { ArrowRightIcon } from '@/src/styles/icons/icons'
 
@@ -83,13 +84,13 @@ export function AcademySection({
           </p>
 
           <div className="mt-9 xl:mt-[47px]">
-            <a
-              href={academyCtaUrl}
+            <Link
+              href={academyCtaUrl && academyCtaUrl !== '#academia' ? academyCtaUrl : '/academia'}
               className="inline-flex h-[48px] w-[235px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#02F4FF] px-6 text-[16px] font-semibold whitespace-nowrap text-[#061D54] shadow-lg transition hover:brightness-105"
             >
               <span>{academyCtaText}</span>
               <ArrowRightIcon className="h-5 w-5 shrink-0" />
-            </a>
+            </Link>
           </div>
         </div>
       </div>

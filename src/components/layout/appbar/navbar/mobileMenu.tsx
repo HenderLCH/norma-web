@@ -21,6 +21,7 @@ function normalizeNavHref(href: string): string {
   if (href === '#conocenos') return '/conocenos'
   if (href === '#servicios' || href === '/#servicios') return '/servicios'
   if (href === '#radar' || href === '/#radar') return '/radar-norma'
+  if (href === '#academia' || href === '/#academia') return '/academia'
   if (href.startsWith('#')) return `/${href}`
   return href
 }

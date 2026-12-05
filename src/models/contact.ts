@@ -1,4 +1,4 @@
-export type ContactSubmissionType = 'service' | 'registration' | 'contact'
+export type ContactSubmissionType = 'service' | 'registration' | 'academy' | 'contact'
 
 export interface ContactFormPayload {
   submissionType?: ContactSubmissionType
@@ -7,7 +7,9 @@ export interface ContactFormPayload {
   phone?: string
   countryCode?: string
   profileType?: string
+  company?: string
   serviceName?: string
+  eventTitle?: string
   mainInterest?: string
   howDidYouHear?: string
   acceptedCommunications?: boolean

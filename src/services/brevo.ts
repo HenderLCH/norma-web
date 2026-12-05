@@ -48,12 +48,14 @@ function getBrevoConfig() {
     defaultListId: parseListId(process.env.BREVO_LIST_ID),
     servicesListId: parseListId(process.env.BREVO_LIST_ID_SERVICIOS),
     registrationListId: parseListId(process.env.BREVO_LIST_ID_REGISTRO),
+    academyListId: parseListId(process.env.BREVO_LIST_ID_ACADEMIA),
     communicationsListId: parseListId(process.env.BREVO_LIST_ID_COMUNICACIONES),
   }
 }
 
 function resolveSubmissionType(payload: ContactFormPayload): ContactSubmissionType {
   if (payload.submissionType) return payload.submissionType
+  if (payload.eventTitle) return 'academy'
   if (payload.serviceName) return 'service'
   if (payload.mainInterest) return 'registration'
   return 'contact'
@@ -81,6 +83,12 @@ export async function sendContactViaBrevo(
       tag: 'registro-unete',
       origin: 'Registro Únete a NORMA',
     },
+    academy: {
+      badge: 'INSCRIPCIÓN ACADEMIA NORMA',
+      subjectPrefix: '[NORMA · Academia]',
+      tag: 'inscripcion-academia',
+      origin: 'Inscripción Academia NORMA',
+    },
     contact: {
       badge: 'CONSULTA WEB',
       subjectPrefix: '[NORMA · Web]',
@@ -105,6 +113,12 @@ export async function sendContactViaBrevo(
   const safeMessage = escapeHtml(payload.message).replace(/\n/g, '<br />')
 
   const extraRows = [
+    payload.eventTitle
+      ? `<p style="margin: 0 0 10px;"><strong>Actividad de Academia:</strong> ${escapeHtml(payload.eventTitle)}</p>`
+      : '',
+    payload.company
+      ? `<p style="margin: 0 0 10px;"><strong>Empresa u organización:</strong> ${escapeHtml(payload.company)}</p>`
+      : '',
     payload.serviceName
       ? `<p style="margin: 0 0 10px;"><strong>Servicio solicitado:</strong> ${escapeHtml(payload.serviceName)}</p>`
       : '',
@@ -114,16 +128,21 @@ export async function sendContactViaBrevo(
     payload.howDidYouHear
       ? `<p style="margin: 0 0 10px;"><strong>¿Cómo se enteró?:</strong> ${escapeHtml(payload.howDidYouHear)}</p>`
       : '',
-    submissionType === 'registration'
+    submissionType === 'registration' || submissionType === 'academy'
       ? `<p style="margin: 0 0 10px;"><strong>Acepta comunicaciones / Academia:</strong> ${payload.acceptedCommunications ? 'Sí (agregado a lista de comunicaciones)' : 'No'}</p>`
       : '',
   ]
     .filter(Boolean)
     .join('')
 
+  const logoUrl =
+    process.env.BREVO_LOGO_URL?.trim() ||
+    'https://pub-3cfc0572f6a6402ea1afb9ba6dae19ec.r2.dev/norma-logo-header.png'
+
   const htmlContent = `
     <div style="font-family: Arial, Helvetica, sans-serif; color: #061D54; max-width: 600px; margin: 0 auto; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden;">
       <div style="background: linear-gradient(90deg, #061D54 0%, #0D40BA 100%); padding: 24px; color: #FFFFFF;">
+        <img src="${logoUrl}" alt="NORMA" height="40" style="display: block; height: 40px; width: auto; margin-bottom: 14px;" />
         <span style="display: inline-block; background: #02F4FF; color: #061D54; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.5px;">${meta.badge}</span>
         <h2 style="margin: 12px 0 0; font-size: 20px;">Nueva solicitud desde NORMA Web</h2>
         <p style="margin: 6px 0 0; font-size: 13px; color: #02F4FF;">${safeSubject}</p>
@@ -199,13 +218,16 @@ export async function sendContactViaBrevo(
     if (payload.profileType) {
       attributes.TIPO_CLIENTE = payload.profileType
     }
-    if (payload.mainInterest || payload.serviceName) {
-      attributes.INTERES = payload.mainInterest || payload.serviceName || ''
+    if (payload.company) {
+      attributes.EMPRESA = payload.company
+    }
+    if (payload.mainInterest || payload.serviceName || payload.eventTitle) {
+      attributes.INTERES = payload.eventTitle || payload.mainInterest || payload.serviceName || ''
     }
     if (payload.howDidYouHear) {
       attributes.COMO_SE_ENTERO = payload.howDidYouHear
     }
-    if (submissionType === 'registration') {
+    if (submissionType === 'registration' || submissionType === 'academy') {
       attributes.ACEPTA_COMUNICACIONES = Boolean(payload.acceptedCommunications)
     }
 
@@ -213,6 +235,12 @@ export async function sendContactViaBrevo(
     if (submissionType === 'service') {
       const target = cfg.servicesListId ?? cfg.defaultListId
       if (target) listIds.push(target)
+    } else if (submissionType === 'academy') {
+      const acadList = cfg.academyListId ?? cfg.defaultListId
+      if (acadList) listIds.push(acadList)
+      if (payload.acceptedCommunications && cfg.communicationsListId) {
+        listIds.push(cfg.communicationsListId)
+      }
     } else if (submissionType === 'registration') {
       const regList = cfg.registrationListId ?? cfg.defaultListId
       if (regList) listIds.push(regList)

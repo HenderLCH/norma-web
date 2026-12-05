@@ -1,0 +1,47 @@
+{
+  "introText": "Completa tus datos para reservar tu cupo. Recibirás el enlace de acceso en tu correo electrónico.",
+  "fields": {
+    "fullName": {
+      "label": "Nombre y apellido",
+      "placeholder": "Ingresa tu nombre y apellido...",
+      "required": true
+    },
+    "email": {
+      "label": "Correo electrónico",
+      "placeholder": "tucorreo@ejemplo.com",
+      "required": true
+    },
+    "phone": {
+      "label": "Teléfono",
+      "defaultCountryCode": "VE",
+      "required": true
+    },
+    "clientType": {
+      "label": "Tipo de cliente",
+      "placeholder": "Selecciona una opción",
+      "required": true,
+      "options": [
+        "Persona natural",
+        "Empresa",
+        "Profesional"
+      ]
+    },
+    "company": {
+      "label": "Empresa u organización",
+      "optionalLabel": "(opcional)",
+      "placeholder": "Nombre de tu empresa",
+      "required": false
+    }
+  },
+  "consent": {
+    "label": "Acepto recibir comunicaciones de NORMA sobre esta y futuras actividades de la Academia."
+  },
+  "submitButtonText": "Confirmar inscripción",
+  "submittingButtonText": "Confirmando...",
+  "confirmationModal": {
+    "title": "¡Inscripción confirmada!",
+    "subtitle": "Tu registro en el taller ha sido exitoso.",
+    "notice": "Enviaremos la confirmación y el enlace de acceso a tu correo electrónico.",
+    "buttonText": "Aceptar"
+  }
+}
