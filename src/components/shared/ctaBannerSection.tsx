@@ -74,7 +74,7 @@ export function CtaBannerSection({
           </div>
 
           {/* Contenido de texto y botón */}
-          <div className="relative z-10 flex flex-col justify-center bg-gradient-to-b from-[#001C6B] to-[#00288A] px-6 py-8 lg:h-full lg:w-[54%] lg:bg-none lg:pt-[110px] lg:pr-4 lg:pb-8 lg:pl-12 xl:w-[630px] xl:pt-[124px] xl:pl-[68px]">
+          <div className="relative z-10 flex flex-col justify-center bg-gradient-to-b from-[#001C6B] to-[#00288A] px-6 py-8 lg:h-full lg:w-[49%] lg:bg-none lg:pt-[100px] lg:pr-4 lg:pb-8 lg:pl-12 xl:w-[50%] xl:max-w-[600px] xl:pt-[124px] xl:pl-[68px]">
             <h2 className="text-[30px] font-bold leading-[1.08] text-white sm:text-[38px] lg:text-[42px] xl:text-[50px] xl:leading-[53px]">
               <span>{titlePrefix}</span>{' '}
               <span className="text-[#02F4FF]">{titleHighlight}</span>
@@ -124,12 +124,12 @@ export function CtaBannerSection({
           </div>
         )}
 
-        <div className="relative z-10 flex flex-col justify-center bg-gradient-to-b from-[#061d54] to-[#00204B] px-6 py-10 lg:h-full lg:w-[50%] lg:bg-none lg:px-14 lg:py-0 xl:w-[600px] xl:pl-[68px]">
-          <h2 className="text-[36px] font-bold leading-[1.08] text-white sm:text-[44px] xl:text-[52px] xl:leading-[56px]">
+        <div className="relative z-10 flex flex-col justify-center bg-gradient-to-b from-[#061d54] to-[#00204B] px-6 py-10 lg:h-full lg:w-[47%] lg:bg-none lg:px-12 lg:py-0 xl:w-[48%] xl:max-w-[580px] xl:pl-[68px]">
+          <h2 className="text-[36px] font-bold leading-[1.08] text-white sm:text-[42px] xl:text-[50px] xl:leading-[54px]">
             {shouldSplit ? (
               <>
                 <span className="block">{firstLine}</span>
-                <span className="block whitespace-nowrap">
+                <span className="block xl:whitespace-nowrap">
                   {secondLinePrefix ? `${secondLinePrefix} ` : ''}
                   <span className="text-[#02F4FF]">{titleHighlight}</span>
                 </span>

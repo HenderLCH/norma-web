@@ -82,16 +82,20 @@ export function PageHero({
         {/* Bloque de texto */}
         <div
           className={`relative z-20 px-6 pt-10 pb-8 lg:self-center lg:py-12 ${
-            isImageLeft
-              ? 'lg:ml-auto lg:w-[56%] lg:pr-10 lg:pl-6 xl:w-[680px] xl:mr-[120px] xl:px-0'
-              : 'lg:w-[55%] lg:pr-4 lg:pl-10 xl:w-[761px] xl:pt-[56px] xl:pb-12 xl:pl-[70px]'
+            isFullCoverWave
+              ? isImageLeft
+                ? 'lg:ml-auto lg:w-[45%] lg:pr-10 lg:pl-6 xl:w-[45%] xl:pr-[70px] xl:pl-8'
+                : 'lg:w-[45%] lg:pr-6 lg:pl-10 xl:w-[45%] xl:pt-[56px] xl:pb-12 xl:pr-8 xl:pl-[70px]'
+              : isImageLeft
+                ? 'lg:ml-auto lg:w-[52%] lg:pr-10 lg:pl-6 xl:w-[640px] xl:mr-[100px] xl:px-0'
+                : 'lg:w-[52%] lg:pr-6 lg:pl-10 xl:w-[680px] xl:pt-[56px] xl:pb-12 xl:pl-[70px]'
           }`}
         >
           <h1
             className={
               titleSize === 'large'
                 ? 'text-[38px] font-bold leading-[1.08] text-white sm:text-[48px] xl:text-[60px] xl:leading-[60px]'
-                : 'max-w-[761px] text-[34px] font-bold leading-[1.12] text-white sm:text-[42px] xl:text-[48px] xl:leading-[54px]'
+                : 'max-w-full text-[34px] font-bold leading-[1.12] text-white sm:text-[42px] xl:text-[48px] xl:leading-[54px]'
             }
           >
             {titlePrefix}{' '}
@@ -100,7 +104,11 @@ export function PageHero({
 
           <div className="mt-[10px] h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
 
-          <p className="mt-7 max-w-[621px] whitespace-pre-line text-[17px] font-normal leading-[28px] text-white sm:text-[19px] sm:leading-[29px] xl:mt-[34px]">
+          <p
+            className={`mt-7 whitespace-pre-line text-[17px] font-normal leading-[28px] text-white sm:text-[18px] sm:leading-[28px] xl:mt-[34px] xl:text-[19px] xl:leading-[29px] ${
+              isFullCoverWave ? 'max-w-[560px]' : 'max-w-[621px]'
+            }`}
+          >
             {subtitle}
           </p>
 
