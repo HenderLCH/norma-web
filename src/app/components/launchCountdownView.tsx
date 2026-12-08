@@ -94,7 +94,7 @@ export function LaunchCountdownView() {
         viewBox="0 0 420 180"
         fill="none"
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 h-[95px] w-[220px] sm:h-[145px] sm:w-[340px] lg:h-[180px] lg:w-[420px]"
+        className="pointer-events-none absolute top-0 left-0 h-[62px] w-[150px] sm:h-[105px] sm:w-[240px] lg:h-[155px] lg:w-[360px]"
       >
         <path d="M0 0H420C325 75 180 132 0 156V0Z" fill="#02F4FF" />
         <path d="M0 0H365C265 65 135 112 0 132V0Z" fill="#00204B" />
@@ -105,7 +105,7 @@ export function LaunchCountdownView() {
         viewBox="0 0 720 160"
         fill="none"
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 h-[85px] w-[320px] sm:h-[125px] sm:w-[540px] lg:h-[160px] lg:w-[720px]"
+        className="pointer-events-none absolute bottom-0 left-0 h-[68px] w-[260px] sm:h-[125px] sm:w-[540px] lg:h-[160px] lg:w-[720px]"
       >
         <path d="M0 15C190 5 410 55 720 160H0V15Z" fill="#02F4FF" />
         <path d="M0 38C175 28 380 78 650 160H0V38Z" fill="#00204B" />
@@ -116,17 +116,17 @@ export function LaunchCountdownView() {
         viewBox="0 0 540 200"
         fill="none"
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 bottom-0 h-[100px] w-[240px] sm:h-[155px] sm:w-[400px] lg:h-[200px] lg:w-[540px]"
+        className="pointer-events-none absolute right-0 bottom-0 h-[78px] w-[190px] sm:h-[155px] sm:w-[400px] lg:h-[200px] lg:w-[540px]"
       >
         <path d="M540 0C425 90 270 150 90 200H540V0Z" fill="#02F4FF" />
         <path d="M540 28C430 110 295 164 135 200H540V28Z" fill="#00204B" />
       </svg>
 
-      {/* Barra superior: Fecha centrada + Logo NORMA a la derecha */}
-      <header className="relative z-10 mx-auto flex w-full max-w-[1360px] items-center justify-between gap-4 px-5 pt-6 sm:px-10 sm:pt-8 lg:px-14">
-        <div className="hidden w-[160px] lg:block" />
+      {/* Barra superior: en mobile se apila centrado; en tablet/desktop grid de 3 columnas para centrar la fecha exacto sin chocar con la onda */}
+      <header className="relative z-10 mx-auto flex w-full max-w-[1360px] flex-col-reverse items-center gap-2.5 px-5 pt-10 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-4 sm:px-10 sm:pt-8 lg:px-14">
+        <div className="hidden sm:block" />
 
-        <p className="text-center text-[14px] font-medium tracking-[0.04em] text-[#141414] sm:text-[17px] lg:text-[19px]">
+        <p className="text-center text-[15px] font-medium tracking-[0.04em] whitespace-nowrap text-[#141414] sm:text-[17px] lg:text-[19px]">
           {launchConfig.topLabel}
         </p>
 
@@ -134,18 +134,18 @@ export function LaunchCountdownView() {
         <img
           src={launchConfig.logoUrl}
           alt="NORMA"
-          className="h-[72px] w-auto shrink-0 object-contain sm:h-[100px]"
+          className="h-[72px] w-auto shrink-0 object-contain sm:h-[88px] sm:justify-self-end lg:h-[100px]"
         />
       </header>
 
       {/* Contenido central */}
       <section className="relative z-10 mx-auto flex w-full max-w-[1040px] flex-1 flex-col items-center justify-center px-5 py-8 text-center sm:px-8">
         <div className="inline-block max-w-full text-center">
-          <div className="inline-block text-left">
+          <div className="inline-block text-center sm:text-left">
             <h1 className="text-[24px] font-bold leading-[1.18] text-[#00204B] sm:text-[36px] lg:text-[42px]">
               {launchConfig.headline}
             </h1>
-            <div className="mt-1.5 h-[5px] w-[52px] rounded-full bg-[#02F4FF]" />
+            <div className="mx-auto mt-1.5 h-[5px] w-[52px] rounded-full bg-[#02F4FF] sm:mx-0" />
           </div>
         </div>
 
@@ -171,11 +171,11 @@ export function LaunchCountdownView() {
         </div>
 
         {/* Tagline inferior */}
-        <div className="mt-9 inline-block text-left sm:mt-11">
+        <div className="mt-9 inline-block text-center sm:mt-11 sm:text-left">
           <h2 className="text-[22px] font-bold leading-tight text-[#00204B] sm:text-[30px] lg:text-[34px]">
             {launchConfig.tagline}
           </h2>
-          <div className="mt-1.5 h-[5px] w-[50px] rounded-full bg-[#02F4FF]" />
+          <div className="mx-auto mt-1.5 h-[5px] w-[50px] rounded-full bg-[#02F4FF] sm:mx-0" />
         </div>
 
         {/* Botón CTA */}
