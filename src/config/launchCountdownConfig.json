@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "mode": "test",
+  "testDurationSeconds": 30,
+  "targetDateIso": "2026-12-12T18:00:00-04:00",
+  "cookieName": "norma_launch_completed_v1",
+  "logoUrl": "/images/norma-logo-light.png",
+  "topLabel": "12 de Diciembre - Lanzamiento",
+  "headline": "Estamos a punto de cambiar la forma de orientarte.",
+  "subtitle": "Una nueva manera de acceder a información, orientación y respaldo profesional.",
+  "tagline": "Venezuela necesita una Norma",
+  "ctaText": "Recibir recordatorio",
+  "ctaUrl": "https://forms.gle/SLETwZh1MPgA8gA48"
+}

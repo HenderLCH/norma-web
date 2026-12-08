@@ -209,6 +209,9 @@ export function NavClient({ headerNav }: NavClientProps) {
   }
 
   const ctaHref = normalizeNavHref(headerNav.ctaButtonUrl || '/#asesoria')
+  const lightHeaderLogoUrl = headerNav.logoUrl || '/images/norma-logo-light.png'
+  const darkHeaderLogoUrl =
+    'https://pub-3cfc0572f6a6402ea1afb9ba6dae19ec.r2.dev/norma-logo-claro.png?v=2'
 
   return (
     <div className="mx-auto flex h-[88px] max-w-[1440px] items-center justify-between gap-4 px-5 lg:h-[113px] lg:px-8 xl:px-[63px]">
@@ -220,8 +223,8 @@ export function NavClient({ headerNav }: NavClientProps) {
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={headerNav.logoUrl}
-          alt="Logo"
+          src={lightHeaderLogoUrl}
+          alt="Logo NORMA"
           className="h-full w-full object-contain object-left"
         />
       </Link>
@@ -241,9 +244,7 @@ export function NavClient({ headerNav }: NavClientProps) {
               }}
               href={lnk.href}
               onClick={(e) => handleLinkClick(e, lnk.href, idx, false)}
-              className={`relative py-2 text-[15px] font-semibold whitespace-nowrap transition-colors duration-300 xl:text-[16px] ${
-                isCurrent ? 'text-white' : 'text-white/90 hover:text-[#02F4FF]'
-              }`}
+              className="relative py-2 text-[15px] font-semibold whitespace-nowrap text-[#00204B] transition-colors duration-300 hover:text-[#0D40BA] xl:text-[16px]"
             >
               {lnk.label}
             </Link>
@@ -278,7 +279,7 @@ export function NavClient({ headerNav }: NavClientProps) {
           onClick={() => setIsOpen(true)}
           aria-label="Abrir menú de navegación"
           aria-expanded={isOpen}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/20"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#00204B]/20 bg-[#F5F9FF] text-[#00204B] transition hover:bg-[#EBF4FF]"
         >
           <svg
             className="h-6 w-6"
@@ -312,8 +313,8 @@ export function NavClient({ headerNav }: NavClientProps) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={headerNav.logoUrl}
-                alt="Logo"
+                src={darkHeaderLogoUrl}
+                alt="Logo NORMA"
                 className="h-full w-full object-contain object-left"
               />
             </Link>
@@ -322,7 +323,7 @@ export function NavClient({ headerNav }: NavClientProps) {
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Cerrar menú de navegación"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/20"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#00204B]/20 bg-[#F5F9FF] text-[#00204B] transition hover:bg-[#EBF4FF]"
             >
               <svg
                 className="h-6 w-6"
