@@ -33,7 +33,7 @@ export default async function UnetePage() {
         />
       )}
 
-      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] items-start gap-8 px-4 pt-10 pb-14 sm:px-6 lg:grid-cols-[0.82fr_1.18fr] lg:gap-10 lg:px-12 lg:pt-14 lg:pb-20 xl:px-[85px]">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] grid-cols-1 items-start gap-8 px-4 pt-10 pb-14 sm:px-6 lg:grid-cols-[0.82fr_1.18fr] lg:gap-10 lg:px-12 lg:pt-14 lg:pb-20 xl:px-[85px]">
         {/* Columna Izquierda: Título Únete a NORMA + subtítulo (desde Backoffice) */}
         <div className="min-w-0 lg:pt-6">
           <h1 className="text-[40px] font-bold leading-[1.04] text-white sm:text-[56px] xl:text-[72px]">

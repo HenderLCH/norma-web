@@ -26,6 +26,7 @@ export default async function AcademiaPage() {
         imagePosition="right"
         mobileWavePosition="right"
         titleSize="default"
+        fullCoverWave
       />
 
       <Suspense fallback={null}>

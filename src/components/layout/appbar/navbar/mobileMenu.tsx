@@ -39,10 +39,15 @@ export function NavClient({ headerNav }: NavClientProps) {
 
   const getIndexForPathname = useCallback(
     (currentPath: string): number => {
+      const effectivePath =
+        currentPath === '/inscripcion' || currentPath.startsWith('/inscripcion/')
+          ? '/academia'
+          : currentPath
+
       const exactIdx = navLinks.findIndex((lnk) => {
-        if (lnk.href === '/') return currentPath === '/'
+        if (lnk.href === '/') return effectivePath === '/'
         if (lnk.href.startsWith('/') && !lnk.href.includes('#')) {
-          return currentPath === lnk.href || currentPath.startsWith(`${lnk.href}/`)
+          return effectivePath === lnk.href || effectivePath.startsWith(`${lnk.href}/`)
         }
         return false
       })

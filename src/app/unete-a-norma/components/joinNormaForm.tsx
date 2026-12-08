@@ -4,146 +4,148 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import joinFormConfig from '@/src/config/joinFormConfig.json'
 import { ArrowRightIcon } from '@/src/styles/icons/icons'
-
-type CountryRule = (typeof joinFormConfig.countries)[number]
+import { PhoneCountryInput } from '@/src/components/shared/phoneCountrySelect'
+import {
+  getCountryByCode,
+  validatePhoneForCountry,
+  type CountryOption,
+} from '@/src/lib/phoneCountries'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ''
 
-function CountryFlag({ code }: { code: string }) {
-  const id = `flag-clip-${code}`
-  switch (code) {
-    case 'VE':
-      return (
-        <svg className="h-6 w-6 shrink-0 rounded-full" viewBox="0 0 36 36" aria-hidden="true">
-          <clipPath id={id}><circle cx="18" cy="18" r="18" /></clipPath>
-          <g clipPath={`url(#${id})`}>
-            <rect width="36" height="12" fill="#FFCC00" />
-            <rect y="12" width="36" height="12" fill="#00247D" />
-            <rect y="24" width="36" height="12" fill="#CF142B" />
-            <g fill="#FFF">
-              <circle cx="11.5" cy="19.5" r="1" />
-              <circle cx="13.5" cy="17.3" r="1" />
-              <circle cx="16.2" cy="16.2" r="1" />
-              <circle cx="19.8" cy="16.2" r="1" />
-              <circle cx="22.5" cy="17.3" r="1" />
-              <circle cx="24.5" cy="19.5" r="1" />
-            </g>
-          </g>
-        </svg>
-      )
-    case 'CO':
-      return (
-        <svg className="h-6 w-6 shrink-0 rounded-full" viewBox="0 0 36 36" aria-hidden="true">
-          <clipPath id={id}><circle cx="18" cy="18" r="18" /></clipPath>
-          <g clipPath={`url(#${id})`}>
-            <rect width="36" height="18" fill="#FCD116" />
-            <rect y="18" width="36" height="9" fill="#003893" />
-            <rect y="27" width="36" height="9" fill="#CE1126" />
-          </g>
-        </svg>
-      )
-    case 'US':
-      return (
-        <svg className="h-6 w-6 shrink-0 rounded-full" viewBox="0 0 36 36" aria-hidden="true">
-          <clipPath id={id}><circle cx="18" cy="18" r="18" /></clipPath>
-          <g clipPath={`url(#${id})`}>
-            <rect width="36" height="36" fill="#B22234" />
-            <rect y="5" width="36" height="4" fill="#FFF" />
-            <rect y="13" width="36" height="4" fill="#FFF" />
-            <rect y="21" width="36" height="4" fill="#FFF" />
-            <rect y="29" width="36" height="4" fill="#FFF" />
-            <rect width="17" height="19" fill="#3C3B6E" />
-          </g>
-        </svg>
-      )
-    case 'ES':
-      return (
-        <svg className="h-6 w-6 shrink-0 rounded-full" viewBox="0 0 36 36" aria-hidden="true">
-          <clipPath id={id}><circle cx="18" cy="18" r="18" /></clipPath>
-          <g clipPath={`url(#${id})`}>
-            <rect width="36" height="9" fill="#AA151B" />
-            <rect y="9" width="36" height="18" fill="#F1BF00" />
-            <rect y="27" width="36" height="9" fill="#AA151B" />
-          </g>
-        </svg>
-      )
-    case 'MX':
-      return (
-        <svg className="h-6 w-6 shrink-0 rounded-full" viewBox="0 0 36 36" aria-hidden="true">
-          <clipPath id={id}><circle cx="18" cy="18" r="18" /></clipPath>
-          <g clipPath={`url(#${id})`}>
-            <rect width="12" height="36" fill="#006847" />
-            <rect x="12" width="12" height="36" fill="#FFF" />
-            <rect x="24" width="12" height="36" fill="#CE1126" />
-            <circle cx="18" cy="18" r="3.2" fill="#8B5E3C" />
-          </g>
-        </svg>
-      )
-    case 'CL':
-      return (
-        <svg className="h-6 w-6 shrink-0 rounded-full" viewBox="0 0 36 36" aria-hidden="true">
-          <clipPath id={id}><circle cx="18" cy="18" r="18" /></clipPath>
-          <g clipPath={`url(#${id})`}>
-            <rect width="36" height="18" fill="#FFF" />
-            <rect y="18" width="36" height="18" fill="#D52B1E" />
-            <rect width="16" height="18" fill="#0039A6" />
-          </g>
-        </svg>
-      )
-    case 'AR':
-      return (
-        <svg className="h-6 w-6 shrink-0 rounded-full" viewBox="0 0 36 36" aria-hidden="true">
-          <clipPath id={id}><circle cx="18" cy="18" r="18" /></clipPath>
-          <g clipPath={`url(#${id})`}>
-            <rect width="36" height="12" fill="#74ACDF" />
-            <rect y="12" width="36" height="12" fill="#FFF" />
-            <rect y="24" width="36" height="12" fill="#74ACDF" />
-            <circle cx="18" cy="18" r="3" fill="#F6B40E" />
-          </g>
-        </svg>
-      )
-    case 'PE':
-      return (
-        <svg className="h-6 w-6 shrink-0 rounded-full" viewBox="0 0 36 36" aria-hidden="true">
-          <clipPath id={id}><circle cx="18" cy="18" r="18" /></clipPath>
-          <g clipPath={`url(#${id})`}>
-            <rect width="12" height="36" fill="#D91023" />
-            <rect x="12" width="12" height="36" fill="#FFF" />
-            <rect x="24" width="12" height="36" fill="#D91023" />
-          </g>
-        </svg>
-      )
-    case 'EC':
-      return (
-        <svg className="h-6 w-6 shrink-0 rounded-full" viewBox="0 0 36 36" aria-hidden="true">
-          <clipPath id={id}><circle cx="18" cy="18" r="18" /></clipPath>
-          <g clipPath={`url(#${id})`}>
-            <rect width="36" height="18" fill="#FFD100" />
-            <rect y="18" width="36" height="9" fill="#0033A0" />
-            <rect y="27" width="36" height="9" fill="#EF3340" />
-          </g>
-        </svg>
-      )
-    case 'PA':
-      return (
-        <svg className="h-6 w-6 shrink-0 rounded-full" viewBox="0 0 36 36" aria-hidden="true">
-          <clipPath id={id}><circle cx="18" cy="18" r="18" /></clipPath>
-          <g clipPath={`url(#${id})`}>
-            <rect width="18" height="18" fill="#FFF" />
-            <rect x="18" width="18" height="18" fill="#DA121A" />
-            <rect y="18" width="18" height="18" fill="#072357" />
-            <rect x="18" y="18" width="18" height="18" fill="#FFF" />
-          </g>
-        </svg>
-      )
-    default:
-      return (
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#061D54] text-[10px] font-bold text-white">
-          {code}
-        </span>
-      )
-  }
+function MultiSelectField({
+  id,
+  label,
+  placeholder,
+  options,
+  selected,
+  onToggle,
+}: {
+  id: string
+  label: string
+  placeholder: string
+  options: string[]
+  selected: string[]
+  onToggle: (value: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false)
+      }
+    }
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('keydown', handleKey)
+    }
+  }, [])
+
+  return (
+    <div ref={containerRef} className="relative min-w-0 w-full">
+      <label htmlFor={id} className="block text-[14px] font-bold text-[#00204B]">
+        {label}
+      </label>
+
+      <button
+        id={id}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className={`mt-2 flex min-h-[50px] w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[12px] border bg-white py-2 pr-3.5 pl-3.5 text-left text-[14px] outline-none transition ${
+          open
+            ? 'border-[#02F4FF] ring-2 ring-[#02F4FF]/30'
+            : 'border-[#9CA3AF] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30'
+        }`}
+      >
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          {selected.length === 0 ? (
+            <span className="max-w-full truncate text-[#6B7280]">{placeholder}</span>
+          ) : (
+            selected.map((item) => (
+              <span
+                key={item}
+                className="inline-flex items-center gap-1 rounded-full border border-[#02F4FF] bg-[#EBFBFF] px-2.5 py-0.5 text-[12.5px] font-medium text-[#00204B]"
+              >
+                <span className="truncate">{item}</span>
+                <span
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Quitar ${item}`}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onToggle(item)
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      onToggle(item)
+                    }
+                  }}
+                  className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full text-[#00204B]/70 hover:bg-[#02F4FF]/40 hover:text-[#00204B]"
+                >
+                  ×
+                </span>
+              </span>
+            ))
+          )}
+        </div>
+        <ChevronDownIcon
+          className={`h-5 w-5 shrink-0 text-[#141414] transition-transform ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {open && (
+        <ul
+          role="listbox"
+          aria-multiselectable="true"
+          className="absolute top-[calc(100%+6px)] left-0 z-30 max-h-[240px] w-full overflow-y-auto rounded-[14px] border border-[#02F4FF] bg-white py-1.5 shadow-xl"
+        >
+          {options.map((opt) => {
+            const checked = selected.includes(opt)
+            return (
+              <li key={opt}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={checked}
+                  onClick={() => onToggle(opt)}
+                  className={`flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-[14px] transition hover:bg-[#EBFBFF] ${
+                    checked ? 'bg-[#EBFBFF]/80 font-semibold text-[#00204B]' : 'text-[#141414]'
+                  }`}
+                >
+                  <span
+                    className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded border transition ${
+                      checked
+                        ? 'border-[#0D40BA] bg-[#0D40BA] text-white'
+                        : 'border-[#9CA3AF] bg-white'
+                    }`}
+                  >
+                    {checked && (
+                      <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    )}
+                  </span>
+                  <span className="flex-1">{opt}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
 }
 
 function ChevronDownIcon({ className = 'h-5 w-5 text-[#141414]' }: { className?: string }) {
@@ -163,17 +165,7 @@ function ChevronDownIcon({ className = 'h-5 w-5 text-[#141414]' }: { className?:
   )
 }
 
-function formatPhoneForCountry(raw: string, country: CountryRule): string {
-  let digits = raw.replace(/\D/g, '')
-  if (country.stripLeadingZero && digits.startsWith('0')) {
-    digits = digits.slice(1)
-  }
-  digits = digits.slice(0, country.maxDigits)
-  if (country.code === 'VE' && digits.length > 3) {
-    return `${digits.slice(0, 3)}-${digits.slice(3)}`
-  }
-  return digits
-}
+
 
 async function getRecaptchaToken(): Promise<string> {
   if (!RECAPTCHA_SITE_KEY || typeof window === 'undefined') return ''
@@ -214,23 +206,20 @@ async function getRecaptchaToken(): Promise<string> {
 }
 
 export function JoinNormaForm() {
-  const { form, countries, confirmationModal } = joinFormConfig
+  const { form, confirmationModal } = joinFormConfig
 
   const defaultCountry = useMemo(
-    () =>
-      countries.find((c) => c.code === form.fields.phone.defaultCountryCode) || countries[0],
-    [countries, form.fields.phone.defaultCountryCode],
+    () => getCountryByCode(form.fields.phone.defaultCountryCode),
+    [form.fields.phone.defaultCountryCode],
   )
 
-  const [country, setCountry] = useState<CountryRule>(defaultCountry)
-  const [countryMenuOpen, setCountryMenuOpen] = useState(false)
-  const countryDropdownRef = useRef<HTMLDivElement | null>(null)
+  const [country, setCountry] = useState<CountryOption>(defaultCountry)
 
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
-  const [registrationType, setRegistrationType] = useState('')
-  const [mainInterest, setMainInterest] = useState('')
+  const [registrationTypes, setRegistrationTypes] = useState<string[]>([])
+  const [mainInterests, setMainInterests] = useState<string[]>([])
   const [howDidYouHear, setHowDidYouHear] = useState('')
   const [acceptedCommunications, setAcceptedCommunications] = useState(false)
   const [website, setWebsite] = useState('')
@@ -238,16 +227,6 @@ export function JoinNormaForm() {
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [showSuccessModal, setShowSuccessModal] = useState(false)
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (countryDropdownRef.current && !countryDropdownRef.current.contains(e.target as Node)) {
-        setCountryMenuOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
 
   useEffect(() => {
     if (!showSuccessModal) return
@@ -263,12 +242,6 @@ export function JoinNormaForm() {
     }
   }, [showSuccessModal])
 
-  const handleCountrySelect = (selected: CountryRule) => {
-    setCountry(selected)
-    setPhone((prev) => formatPhoneForCountry(prev, selected))
-    setCountryMenuOpen(false)
-  }
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrorMsg('')
@@ -282,25 +255,24 @@ export function JoinNormaForm() {
       return
     }
 
-    const cleanDigits = phone.replace(/\D/g, '')
-    const countryRegex = new RegExp(country.pattern)
-    if (!countryRegex.test(cleanDigits)) {
-      setErrorMsg(
-        `Ingresa un número de teléfono válido para ${country.name} (${country.minDigits} dígitos, ej. ${country.example}).`,
-      )
+    const phoneCheck = validatePhoneForCountry(phone, country.code)
+    if (!phoneCheck.valid) {
+      setErrorMsg(phoneCheck.error || 'Ingresa un número de teléfono válido.')
       return
     }
 
-    if (!registrationType) {
-      setErrorMsg('Por favor selecciona tu tipo de registro.')
+    if (registrationTypes.length === 0) {
+      setErrorMsg('Por favor selecciona al menos un tipo de registro.')
       return
     }
-    if (!mainInterest) {
-      setErrorMsg('Por favor selecciona tu interés principal.')
+    if (mainInterests.length === 0) {
+      setErrorMsg('Por favor selecciona al menos un interés principal.')
       return
     }
 
-    const formattedPhone = `${country.dialCode} ${phone.trim()}`
+    const formattedPhone = phoneCheck.e164
+    const registrationTypeValue = registrationTypes.join(', ')
+    const mainInterestValue = mainInterests.join(', ')
 
     setSubmitting(true)
     const controller = new AbortController()
@@ -318,8 +290,8 @@ export function JoinNormaForm() {
           email: email.trim(),
           phone: formattedPhone,
           countryCode: country.code,
-          profileType: registrationType,
-          mainInterest,
+          profileType: registrationTypeValue,
+          mainInterest: mainInterestValue,
           howDidYouHear,
           acceptedCommunications,
           subject: `Registro Únete a NORMA — ${fullName.trim()}`,
@@ -338,8 +310,8 @@ export function JoinNormaForm() {
       setFullName('')
       setEmail('')
       setPhone('')
-      setRegistrationType('')
-      setMainInterest('')
+      setRegistrationTypes([])
+      setMainInterests([])
       setHowDidYouHear('')
       setAcceptedCommunications(false)
     } catch {
@@ -352,8 +324,8 @@ export function JoinNormaForm() {
 
   return (
     <>
-      <div className="w-full overflow-hidden rounded-[24px] border-2 border-[#02F4FF] bg-white px-4 py-6 shadow-[0px_12px_40px_rgba(0,16,56,0.35)] sm:rounded-[36px] sm:px-10 sm:py-10 lg:px-12">
-        <form onSubmit={handleSubmit} noValidate>
+      <div className="w-full max-w-full min-w-0 overflow-hidden rounded-[24px] border-2 border-[#02F4FF] bg-white px-4 py-6 shadow-[0px_12px_40px_rgba(0,16,56,0.35)] sm:rounded-[36px] sm:px-10 sm:py-10 lg:px-12">
+        <form onSubmit={handleSubmit} noValidate className="min-w-0 max-w-full">
           {/* Honeypot anti-bots */}
           <input
             type="text"
@@ -378,15 +350,15 @@ export function JoinNormaForm() {
           </div>
 
           {/* Sección Tus datos */}
-          <div className="mt-7">
+          <div className="mt-7 min-w-0 max-w-full">
             <h3 className="text-[22px] font-bold leading-tight text-[#00204B] sm:text-[26px]">
               {form.sectionTitle}
             </h3>
             <div className="mt-1 h-[4px] w-[42px] rounded-full bg-[#02F4FF]" />
 
-            <div className="mt-5 grid min-w-0 gap-4 sm:grid-cols-2 sm:gap-x-7 sm:gap-y-5">
+            <div className="mt-5 grid min-w-0 max-w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-x-7 sm:gap-y-5">
               {/* Nombre y apellido */}
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor="join-fullname"
                   className="block text-[14px] font-bold text-[#00204B]"
@@ -400,12 +372,12 @@ export function JoinNormaForm() {
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder={form.fields.fullName.placeholder}
                   required={form.fields.fullName.required}
-                  className="mt-2 h-[50px] w-full rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14px] text-[#141414] outline-none placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
+                  className="mt-2 h-[50px] w-full min-w-0 rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14px] text-[#141414] outline-none placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
                 />
               </div>
 
               {/* Correo electrónico */}
-              <div>
+              <div className="min-w-0">
                 <label htmlFor="join-email" className="block text-[14px] font-bold text-[#00204B]">
                   {form.fields.email.label}
                 </label>
@@ -416,151 +388,67 @@ export function JoinNormaForm() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={form.fields.email.placeholder}
                   required={form.fields.email.required}
-                  className="mt-2 h-[50px] w-full rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14px] text-[#141414] outline-none placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
+                  className="mt-2 h-[50px] w-full min-w-0 rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14px] text-[#141414] outline-none placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
                 />
               </div>
 
-              {/* Teléfono con selector de país */}
-              <div>
-                <label htmlFor="join-phone" className="block text-[14px] font-bold text-[#00204B]">
-                  {form.fields.phone.label}
-                </label>
-                <div
-                  ref={countryDropdownRef}
-                  className="relative mt-2 flex h-[50px] w-full items-center rounded-[12px] border border-[#9CA3AF] bg-white transition focus-within:border-[#02F4FF] focus-within:ring-2 focus-within:ring-[#02F4FF]/30"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setCountryMenuOpen((o) => !o)}
-                    aria-label={`País seleccionado: ${country.name} (${country.dialCode})`}
-                    className="flex h-full shrink-0 cursor-pointer items-center gap-1.5 rounded-l-[12px] px-3 transition hover:bg-gray-50"
-                  >
-                    <CountryFlag code={country.code} />
-                    <span className="text-[13.5px] font-medium text-[#141414]">
-                      {country.dialCode}
-                    </span>
-                    <ChevronDownIcon className="h-4 w-4 text-[#141414]" />
-                  </button>
+              {/* Teléfono con selector de todos los países */}
+              <PhoneCountryInput
+                id="join-phone"
+                label={form.fields.phone.label}
+                country={country}
+                phone={phone}
+                onCountryChange={setCountry}
+                onPhoneChange={setPhone}
+                required={form.fields.phone.required}
+                heightClass="h-[50px]"
+              />
 
-                  <input
-                    id="join-phone"
-                    type="tel"
-                    inputMode="numeric"
-                    value={phone}
-                    onChange={(e) => setPhone(formatPhoneForCountry(e.target.value, country))}
-                    placeholder={country.placeholder}
-                    required={form.fields.phone.required}
-                    className="h-full min-w-0 flex-1 rounded-r-[12px] bg-transparent pr-3.5 pl-1.5 text-[14px] text-[#141414] outline-none placeholder:text-[#6B7280]"
-                  />
-
-                  {countryMenuOpen && (
-                    <ul
-                      role="listbox"
-                      className="absolute top-[54px] left-0 z-30 max-h-[240px] w-[240px] max-w-[calc(100vw-48px)] overflow-y-auto rounded-[14px] border border-[#02F4FF] bg-white py-1.5 shadow-xl"
-                    >
-                      {countries.map((c) => (
-                        <li key={c.code}>
-                          <button
-                            type="button"
-                            onClick={() => handleCountrySelect(c)}
-                            className={`flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-2 text-left text-[13.5px] transition hover:bg-[#EBFBFF] ${
-                              c.code === country.code
-                                ? 'bg-[#EBFBFF] font-semibold text-[#00204B]'
-                                : 'text-[#141414]'
-                            }`}
-                          >
-                            <CountryFlag code={c.code} />
-                            <span className="flex-1 truncate">{c.name}</span>
-                            <span className="text-[12.5px] text-[#6B7280]">{c.dialCode}</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </div>
-
-              {/* Tipo de registro */}
-              <div>
-                <label
-                  htmlFor="join-reg-type"
-                  className="block text-[14px] font-bold text-[#00204B]"
-                >
-                  {form.fields.registrationType.label}
-                </label>
-                <div className="relative mt-2">
-                  <select
-                    id="join-reg-type"
-                    value={registrationType}
-                    onChange={(e) => setRegistrationType(e.target.value)}
-                    required={form.fields.registrationType.required}
-                    className={`h-[50px] w-full appearance-none rounded-[12px] border border-[#9CA3AF] bg-white pr-10 pl-4 text-[14px] outline-none transition focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30 ${
-                      registrationType ? 'text-[#141414]' : 'text-[#6B7280]'
-                    }`}
-                  >
-                    <option value="" disabled>
-                      {form.fields.registrationType.placeholder}
-                    </option>
-                    {form.fields.registrationType.options.map((opt) => (
-                      <option key={opt} value={opt} className="text-[#141414]">
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2">
-                    <ChevronDownIcon />
-                  </span>
-                </div>
-              </div>
+              {/* Tipo de registro (selección múltiple) */}
+              <MultiSelectField
+                id="join-reg-type"
+                label={form.fields.registrationType.label}
+                placeholder={form.fields.registrationType.placeholder}
+                options={form.fields.registrationType.options}
+                selected={registrationTypes}
+                onToggle={(val) =>
+                  setRegistrationTypes((prev) =>
+                    prev.includes(val) ? prev.filter((x) => x !== val) : [...prev, val],
+                  )
+                }
+              />
             </div>
 
-            {/* Interés principal (ancho completo) */}
-            <div className="mt-5">
-              <label
-                htmlFor="join-interest"
-                className="block text-[14px] font-bold text-[#00204B]"
-              >
-                {form.fields.mainInterest.label}
-              </label>
-              <div className="relative mt-2">
-                <select
-                  id="join-interest"
-                  value={mainInterest}
-                  onChange={(e) => setMainInterest(e.target.value)}
-                  required={form.fields.mainInterest.required}
-                  className={`h-[50px] w-full appearance-none rounded-[12px] border border-[#9CA3AF] bg-white pr-10 pl-4 text-[14px] outline-none transition focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30 ${
-                    mainInterest ? 'text-[#141414]' : 'text-[#6B7280]'
-                  }`}
-                >
-                  <option value="" disabled>
-                    {form.fields.mainInterest.placeholder}
-                  </option>
-                  {form.fields.mainInterest.options.map((opt) => (
-                    <option key={opt} value={opt} className="text-[#141414]">
-                      {opt}
-                    </option>
-                  ))}
-                </select>
-                <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2">
-                  <ChevronDownIcon />
-                </span>
-              </div>
+            {/* Interés principal (selección múltiple, ancho completo) */}
+            <div className="mt-5 min-w-0">
+              <MultiSelectField
+                id="join-interest"
+                label={form.fields.mainInterest.label}
+                placeholder={form.fields.mainInterest.placeholder}
+                options={form.fields.mainInterest.options}
+                selected={mainInterests}
+                onToggle={(val) =>
+                  setMainInterests((prev) =>
+                    prev.includes(val) ? prev.filter((x) => x !== val) : [...prev, val],
+                  )
+                }
+              />
             </div>
 
             {/* ¿Cómo te enteraste de NORMA? (opcional) */}
-            <div className="mt-5">
+            <div className="mt-5 min-w-0">
               <label htmlFor="join-source" className="block text-[14px] font-bold text-[#00204B]">
                 {form.fields.howDidYouHear.label}{' '}
                 <span className="font-semibold italic text-[#00204B]">
                   {form.fields.howDidYouHear.optionalLabel}
                 </span>
               </label>
-              <div className="relative mt-2">
+              <div className="relative mt-2 min-w-0">
                 <select
                   id="join-source"
                   value={howDidYouHear}
                   onChange={(e) => setHowDidYouHear(e.target.value)}
-                  className={`h-[50px] w-full appearance-none rounded-[12px] border border-[#9CA3AF] bg-white pr-10 pl-4 text-[14px] outline-none transition focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30 ${
+                  className={`h-[50px] w-full min-w-0 max-w-full appearance-none truncate rounded-[12px] border border-[#9CA3AF] bg-white pr-10 pl-4 text-[14px] outline-none transition focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30 ${
                     howDidYouHear ? 'text-[#141414]' : 'italic text-[#6B7280]'
                   }`}
                 >

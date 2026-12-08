@@ -304,7 +304,7 @@ export function ServiceRequestTrigger({
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate>
+              <form onSubmit={handleSubmit} noValidate className="min-w-0">
                 {/* Honeypot anti-bots oculto */}
                 <input
                   type="text"
@@ -345,15 +345,15 @@ export function ServiceRequestTrigger({
                 </div>
 
                 {/* Sección Tus datos */}
-                <div className="mt-7 sm:mt-8">
+                <div className="mt-7 min-w-0 sm:mt-8">
                   <h3 className="text-[22px] font-bold leading-tight text-[#00204B] sm:text-[28px]">
                     Tus datos
                   </h3>
                   <div className="mt-1 h-[5px] w-[42px] rounded-full bg-[#02F4FF]" />
 
-                  <div className="mt-5 grid min-w-0 gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-6">
+                  <div className="mt-5 grid min-w-0 grid-cols-1 gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-6">
                     {/* Nombre y apellido */}
-                    <div>
+                    <div className="min-w-0">
                       <label
                         htmlFor="modal-fullname"
                         className="block text-[14.5px] font-bold text-[#00204B]"
@@ -367,12 +367,12 @@ export function ServiceRequestTrigger({
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Ingresa tu nombre y apellido..."
                         required
-                        className="mt-2 h-[52px] w-full rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14.5px] text-[#141414] outline-none placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
+                        className="mt-2 h-[52px] w-full min-w-0 rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14.5px] text-[#141414] outline-none placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
                       />
                     </div>
 
                     {/* Correo electrónico */}
-                    <div>
+                    <div className="min-w-0">
                       <label
                         htmlFor="modal-email"
                         className="block text-[14.5px] font-bold text-[#00204B]"
@@ -386,19 +386,19 @@ export function ServiceRequestTrigger({
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="tucorreo@ejemplo.com"
                         required
-                        className="mt-2 h-[52px] w-full rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14.5px] text-[#141414] outline-none placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
+                        className="mt-2 h-[52px] w-full min-w-0 rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14.5px] text-[#141414] outline-none placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
                       />
                     </div>
 
                     {/* Teléfono */}
-                    <div>
+                    <div className="min-w-0">
                       <label
                         htmlFor="modal-phone"
                         className="block text-[14.5px] font-bold text-[#00204B]"
                       >
                         Teléfono
                       </label>
-                      <div className="mt-2 flex h-[52px] w-full items-center gap-2.5 rounded-[12px] border border-[#9CA3AF] bg-white px-3.5 transition focus-within:border-[#02F4FF] focus-within:ring-2 focus-within:ring-[#02F4FF]/30">
+                      <div className="mt-2 flex h-[52px] w-full min-w-0 items-center gap-2.5 rounded-[12px] border border-[#9CA3AF] bg-white px-3.5 transition focus-within:border-[#02F4FF] focus-within:ring-2 focus-within:ring-[#02F4FF]/30">
                         <VenezuelaFlagIcon />
                         <span className="shrink-0 text-[14.5px] font-medium text-[#141414]">
                           +58
@@ -418,20 +418,20 @@ export function ServiceRequestTrigger({
                     </div>
 
                     {/* Tipo de cliente */}
-                    <div>
+                    <div className="min-w-0">
                       <label
                         htmlFor="modal-client-type"
                         className="block text-[14.5px] font-bold text-[#00204B]"
                       >
                         Tipo de cliente
                       </label>
-                      <div className="relative mt-2">
+                      <div className="relative mt-2 min-w-0">
                         <select
                           id="modal-client-type"
                           value={clientType}
                           onChange={(e) => setClientType(e.target.value)}
                           required
-                          className={`h-[52px] w-full appearance-none rounded-[12px] border border-[#9CA3AF] bg-white pr-10 pl-4 text-[14.5px] outline-none transition focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30 ${
+                          className={`h-[52px] w-full min-w-0 appearance-none truncate rounded-[12px] border border-[#9CA3AF] bg-white pr-10 pl-4 text-[14.5px] outline-none transition focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30 ${
                             clientType ? 'text-[#141414]' : 'text-[#6B7280]'
                           }`}
                         >

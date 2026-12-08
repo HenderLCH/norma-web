@@ -31,7 +31,7 @@
       },
       "registrationType": {
         "label": "Tipo de registro",
-        "placeholder": "Selecciona una opción",
+        "placeholder": "Selecciona una o más opciones",
         "required": true,
         "options": [
           "Persona natural",
@@ -41,7 +41,7 @@
       },
       "mainInterest": {
         "label": "Interés principal",
-        "placeholder": "Selecciona una opción",
+        "placeholder": "Selecciona una o más opciones",
         "required": true,
         "options": [
           "Asesoría legal y mercantil",
@@ -199,6 +199,105 @@
       "placeholder": "809 000 0000",
       "pattern": "^(809|829|849)\\d{7}$",
       "example": "8091234567"
+    },
+    {
+      "code": "CR",
+      "name": "Costa Rica",
+      "dialCode": "+506",
+      "minDigits": 8,
+      "maxDigits": 8,
+      "stripLeadingZero": false,
+      "placeholder": "8000 0000",
+      "pattern": "^\\d{8}$",
+      "example": "83123456"
+    },
+    {
+      "code": "UY",
+      "name": "Uruguay",
+      "dialCode": "+598",
+      "minDigits": 8,
+      "maxDigits": 8,
+      "stripLeadingZero": true,
+      "placeholder": "99 000 000",
+      "pattern": "^\\d{8}$",
+      "example": "99123456"
+    },
+    {
+      "code": "PY",
+      "name": "Paraguay",
+      "dialCode": "+595",
+      "minDigits": 9,
+      "maxDigits": 9,
+      "stripLeadingZero": true,
+      "placeholder": "981 000 000",
+      "pattern": "^\\d{9}$",
+      "example": "981123456"
+    },
+    {
+      "code": "BO",
+      "name": "Bolivia",
+      "dialCode": "+591",
+      "minDigits": 8,
+      "maxDigits": 8,
+      "stripLeadingZero": false,
+      "placeholder": "70000000",
+      "pattern": "^[67]\\d{7}$",
+      "example": "71234567"
+    },
+    {
+      "code": "GT",
+      "name": "Guatemala",
+      "dialCode": "+502",
+      "minDigits": 8,
+      "maxDigits": 8,
+      "stripLeadingZero": false,
+      "placeholder": "5000 0000",
+      "pattern": "^\\d{8}$",
+      "example": "51234567"
+    },
+    {
+      "code": "BR",
+      "name": "Brasil",
+      "dialCode": "+55",
+      "minDigits": 10,
+      "maxDigits": 11,
+      "stripLeadingZero": true,
+      "placeholder": "11 90000 0000",
+      "pattern": "^\\d{10,11}$",
+      "example": "11912345678"
+    },
+    {
+      "code": "CA",
+      "name": "Canadá",
+      "dialCode": "+1",
+      "minDigits": 10,
+      "maxDigits": 10,
+      "stripLeadingZero": false,
+      "placeholder": "416 000 0000",
+      "pattern": "^[2-9]\\d{9}$",
+      "example": "4161234567"
+    },
+    {
+      "code": "PT",
+      "name": "Portugal",
+      "dialCode": "+351",
+      "minDigits": 9,
+      "maxDigits": 9,
+      "stripLeadingZero": false,
+      "placeholder": "910 000 000",
+      "pattern": "^\\d{9}$",
+      "example": "912345678"
+    },
+    {
+      "code": "IT",
+      "name": "Italia",
+      "dialCode": "+39",
+      "minDigits": 9,
+      "maxDigits": 10,
+      "stripLeadingZero": false,
+      "placeholder": "340 000 0000",
+      "pattern": "^\\d{9,10}$",
+      "example": "3401234567"
     }
   ],
   "confirmationModal": {

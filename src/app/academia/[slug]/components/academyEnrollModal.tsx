@@ -1,9 +1,16 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { createPortal } from 'react-dom'
 import academyEnrollConfig from '@/src/config/academyEnrollFormConfig.json'
 import { ArrowRightIcon } from '@/src/styles/icons/icons'
+import { PhoneCountryInput } from '@/src/components/shared/phoneCountrySelect'
+import {
+  getCountryByCode,
+  validatePhoneForCountry,
+  type CountryOption,
+} from '@/src/lib/phoneCountries'
 
 interface AcademyEnrollTriggerProps {
   buttonText: string
@@ -15,19 +22,13 @@ interface AcademyEnrollTriggerProps {
   duration: string
   modality: string
   priceLabel: string
+  enrollPath?: string
+  coursePath?: string
+  defaultOpen?: boolean
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const VE_PHONE_REGEX = /^(4(12|14|16|24|26)|2\d{2})\d{7}$/
 const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ''
-
-function formatVePhoneInput(raw: string): string {
-  let digits = raw.replace(/\D/g, '')
-  if (digits.startsWith('0')) digits = digits.slice(1)
-  digits = digits.slice(0, 10)
-  if (digits.length > 3) return `${digits.slice(0, 3)}-${digits.slice(3)}`
-  return digits
-}
 
 function cleanModalityText(raw: string): string {
   return raw.replace(/^modalidad:\s*/i, '').trim()
@@ -37,29 +38,6 @@ function enrollmentHeading(category: string): string {
   const c = (category || 'Taller').trim().toLowerCase()
   if (c === 'charla') return 'Inscripción a la charla'
   return `Inscripción al ${c}`
-}
-
-function VenezuelaFlagIcon() {
-  return (
-    <svg className="h-6 w-6 shrink-0 rounded-full" viewBox="0 0 36 36" aria-hidden="true">
-      <clipPath id="acad-ve-flag">
-        <circle cx="18" cy="18" r="18" />
-      </clipPath>
-      <g clipPath="url(#acad-ve-flag)">
-        <rect width="36" height="12" fill="#FFCC00" />
-        <rect y="12" width="36" height="12" fill="#00247D" />
-        <rect y="24" width="36" height="12" fill="#CF142B" />
-        <g fill="#FFFFFF">
-          <circle cx="11.5" cy="19.5" r="1" />
-          <circle cx="13.5" cy="17.3" r="1" />
-          <circle cx="16.2" cy="16.2" r="1" />
-          <circle cx="19.8" cy="16.2" r="1" />
-          <circle cx="22.5" cy="17.3" r="1" />
-          <circle cx="24.5" cy="19.5" r="1" />
-        </g>
-      </g>
-    </svg>
-  )
 }
 
 async function getRecaptchaToken(): Promise<string> {
@@ -109,8 +87,14 @@ export function AcademyEnrollTrigger({
   duration,
   modality,
   priceLabel,
+  enrollPath,
+  coursePath,
+  defaultOpen = false,
 }: AcademyEnrollTriggerProps) {
   const { fields, consent, confirmationModal } = academyEnrollConfig
+
+  const defaultCountry = useMemo(() => getCountryByCode('VE'), [])
+  const [country, setCountry] = useState<CountryOption>(defaultCountry)
 
   const [step, setStep] = useState<'closed' | 'form' | 'confirmed'>('closed')
   const [fullName, setFullName] = useState('')
@@ -126,22 +110,45 @@ export function AcademyEnrollTrigger({
   const displayModality = cleanModalityText(modality)
 
   useEffect(() => {
+    if (defaultOpen) {
+      setStep('form')
+    }
+  }, [defaultOpen])
+
+  useEffect(() => {
     if (step === 'closed') return
     const original = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setStep('closed')
+      if (e.key === 'Escape') {
+        setStep('closed')
+        setErrorMsg('')
+        if (!defaultOpen && coursePath && typeof window !== 'undefined' && window.location.pathname === enrollPath) {
+          window.history.replaceState(null, '', coursePath)
+        }
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = original
       window.removeEventListener('keydown', onKey)
     }
-  }, [step])
+  }, [step, defaultOpen, coursePath, enrollPath])
+
+  const openModal = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault()
+    setStep('form')
+    if (enrollPath && typeof window !== 'undefined' && window.location.pathname !== enrollPath) {
+      window.history.replaceState(null, '', enrollPath)
+    }
+  }
 
   const resetAndClose = () => {
     setStep('closed')
     setErrorMsg('')
+    if (!defaultOpen && coursePath && typeof window !== 'undefined' && window.location.pathname === enrollPath) {
+      window.history.replaceState(null, '', coursePath)
+    }
     if (step === 'confirmed') {
       setFullName('')
       setEmail('')
@@ -164,9 +171,9 @@ export function AcademyEnrollTrigger({
       setErrorMsg('Por favor ingresa un correo electrónico válido.')
       return
     }
-    const cleanDigits = phone.replace(/\D/g, '')
-    if (!VE_PHONE_REGEX.test(cleanDigits)) {
-      setErrorMsg('Ingresa un número venezolano válido de 10 dígitos (ej. 414-7139350).')
+    const phoneCheck = validatePhoneForCountry(phone, country.code)
+    if (!phoneCheck.valid) {
+      setErrorMsg(phoneCheck.error || 'Ingresa un número de teléfono válido.')
       return
     }
     if (!clientType) {
@@ -174,7 +181,7 @@ export function AcademyEnrollTrigger({
       return
     }
 
-    const formattedPhone = `+58 ${cleanDigits.slice(0, 3)}-${cleanDigits.slice(3)}`
+    const formattedPhone = phoneCheck.e164
     setSubmitting(true)
     const controller = new AbortController()
     const timeoutId = setTimeout(() => controller.abort(), 15000)
@@ -191,7 +198,7 @@ export function AcademyEnrollTrigger({
           fullName: fullName.trim(),
           email: email.trim(),
           phone: formattedPhone,
-          countryCode: 'VE',
+          countryCode: country.code,
           profileType: clientType,
           company: company.trim(),
           eventTitle,
@@ -219,14 +226,25 @@ export function AcademyEnrollTrigger({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setStep('form')}
-        className="inline-flex h-[48px] min-w-[235px] cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#02F4FF] px-8 text-[16px] font-semibold text-[#061D54] shadow-md transition hover:brightness-105"
-      >
-        <span>{buttonText}</span>
-        <ArrowRightIcon className="h-5 w-5 shrink-0" />
-      </button>
+      {enrollPath ? (
+        <Link
+          href={enrollPath}
+          onClick={openModal}
+          className="inline-flex h-[48px] min-w-[235px] cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#02F4FF] px-8 text-[16px] font-semibold text-[#061D54] shadow-md transition hover:brightness-105"
+        >
+          <span>{buttonText}</span>
+          <ArrowRightIcon className="h-5 w-5 shrink-0" />
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setStep('form')}
+          className="inline-flex h-[48px] min-w-[235px] cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#02F4FF] px-8 text-[16px] font-semibold text-[#061D54] shadow-md transition hover:brightness-105"
+        >
+          <span>{buttonText}</span>
+          <ArrowRightIcon className="h-5 w-5 shrink-0" />
+        </button>
+      )}
 
       {step === 'form' &&
         typeof document !== 'undefined' &&
@@ -253,9 +271,9 @@ export function AcademyEnrollTrigger({
               </svg>
             </button>
 
-            <div className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-start lg:gap-10">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-start lg:gap-10">
               {/* Columna Izquierda: Datos dinámicos del Backoffice */}
-              <div>
+              <div className="min-w-0">
                 <h2
                   id="academy-enroll-title"
                   className="text-[28px] font-bold leading-tight text-[#00204B] sm:text-[32px]"
@@ -326,7 +344,7 @@ export function AcademyEnrollTrigger({
               </div>
 
               {/* Columna Derecha: Formulario desde academyEnrollFormConfig.json */}
-              <form onSubmit={handleSubmit} noValidate className="lg:pr-4">
+              <form onSubmit={handleSubmit} noValidate className="min-w-0 lg:pr-4">
                 <input
                   type="text"
                   name="website"
@@ -342,9 +360,9 @@ export function AcademyEnrollTrigger({
                   {academyEnrollConfig.introText}
                 </p>
 
-                <div className="mt-5 space-y-4">
+                <div className="mt-5 min-w-0 space-y-4">
                   {/* Nombre y apellido */}
-                  <div>
+                  <div className="min-w-0">
                     <label htmlFor="acad-fullname" className="block text-[14px] font-bold text-[#00204B]">
                       {fields.fullName.label}
                     </label>
@@ -355,13 +373,13 @@ export function AcademyEnrollTrigger({
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder={fields.fullName.placeholder}
                       required={fields.fullName.required}
-                      className="mt-1.5 h-[48px] w-full rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14px] text-[#141414] outline-none placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
+                      className="mt-1.5 h-[48px] w-full min-w-0 rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14px] text-[#141414] outline-none placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
                     />
                   </div>
 
                   {/* Correo + Teléfono */}
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
+                  <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="min-w-0">
                       <label htmlFor="acad-email" className="block text-[14px] font-bold text-[#00204B]">
                         {fields.email.label}
                       </label>
@@ -372,44 +390,34 @@ export function AcademyEnrollTrigger({
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder={fields.email.placeholder}
                         required={fields.email.required}
-                        className="mt-1.5 h-[48px] w-full rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14px] text-[#141414] outline-none placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
+                        className="mt-1.5 h-[48px] w-full min-w-0 rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14px] text-[#141414] outline-none placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
                       />
                     </div>
 
-                    <div>
-                      <label htmlFor="acad-phone" className="block text-[14px] font-bold text-[#00204B]">
-                        {fields.phone.label}
-                      </label>
-                      <div className="mt-1.5 flex h-[48px] w-full items-center gap-2 rounded-[12px] border border-[#9CA3AF] bg-white px-3 transition focus-within:border-[#02F4FF] focus-within:ring-2 focus-within:ring-[#02F4FF]/30">
-                        <VenezuelaFlagIcon />
-                        <span className="shrink-0 text-[13.5px] font-medium text-[#141414]">+58</span>
-                        <input
-                          id="acad-phone"
-                          type="tel"
-                          inputMode="numeric"
-                          maxLength={11}
-                          value={phone}
-                          onChange={(e) => setPhone(formatVePhoneInput(e.target.value))}
-                          placeholder="414-0000000"
-                          required={fields.phone.required}
-                          className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-[#141414] outline-none placeholder:text-[#6B7280]"
-                        />
-                      </div>
-                    </div>
+                    <PhoneCountryInput
+                      id="acad-phone"
+                      label={fields.phone.label}
+                      country={country}
+                      phone={phone}
+                      onCountryChange={setCountry}
+                      onPhoneChange={setPhone}
+                      required={fields.phone.required}
+                      heightClass="h-[48px]"
+                    />
                   </div>
 
                   {/* Tipo de cliente */}
-                  <div>
+                  <div className="min-w-0">
                     <label htmlFor="acad-client-type" className="block text-[14px] font-bold text-[#00204B]">
                       {fields.clientType.label}
                     </label>
-                    <div className="relative mt-1.5">
+                    <div className="relative mt-1.5 min-w-0">
                       <select
                         id="acad-client-type"
                         value={clientType}
                         onChange={(e) => setClientType(e.target.value)}
                         required={fields.clientType.required}
-                        className={`h-[48px] w-full appearance-none rounded-[12px] border border-[#9CA3AF] bg-white pr-10 pl-4 text-[14px] outline-none transition focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30 ${
+                        className={`h-[48px] w-full min-w-0 appearance-none truncate rounded-[12px] border border-[#9CA3AF] bg-white pr-10 pl-4 text-[14px] outline-none transition focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30 ${
                           clientType ? 'text-[#141414]' : 'text-[#6B7280]'
                         }`}
                       >
@@ -437,7 +445,7 @@ export function AcademyEnrollTrigger({
                   </div>
 
                   {/* Empresa u organización (opcional) */}
-                  <div>
+                  <div className="min-w-0">
                     <label htmlFor="acad-company" className="block text-[14px] font-bold text-[#00204B]">
                       {fields.company.label}{' '}
                       <span className="font-normal text-[#4B5563]">
@@ -450,7 +458,7 @@ export function AcademyEnrollTrigger({
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
                       placeholder={fields.company.placeholder}
-                      className="mt-1.5 h-[48px] w-full rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14px] text-[#141414] outline-none placeholder:italic placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
+                      className="mt-1.5 h-[48px] w-full min-w-0 rounded-[12px] border border-[#9CA3AF] bg-white px-4 text-[14px] text-[#141414] outline-none placeholder:italic placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
                     />
                   </div>
 

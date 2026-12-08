@@ -1,9 +1,13 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { RadarArticleDto, RadarCategoryDto } from '@/src/models/radarPage'
+import { ListingPagination } from '@/src/components/shared/listingPagination'
+
+const MOBILE_PAGE_SIZE = 10
+const DESKTOP_PAGE_SIZE = 12
 
 interface RadarListingClientProps {
   allLabel: string
@@ -61,6 +65,17 @@ export function RadarListingClient({
 
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory)
   const [query, setQuery] = useState<string>('')
+  const [currentPage, setCurrentPage] = useState<number>(1)
+  const [isMobile, setIsMobile] = useState<boolean>(false)
+  const sectionRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const sync = () => setIsMobile(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   const categoryNames = useMemo(() => {
     const names = categories?.map((c) => c.name).filter(Boolean) || []
@@ -111,8 +126,26 @@ export function RadarListingClient({
       })
   }, [articles, selectedCategory, allLabel, query])
 
+  const pageSize = isMobile ? MOBILE_PAGE_SIZE : DESKTOP_PAGE_SIZE
+  const totalPages = Math.max(1, Math.ceil(filteredArticles.length / pageSize))
+
+  const safePage = Math.min(currentPage, totalPages)
+
+  const visibleArticles = useMemo(() => {
+    const start = (safePage - 1) * pageSize
+    return filteredArticles.slice(start, start + pageSize)
+  }, [filteredArticles, pageSize, safePage])
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page)
+    sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   return (
-    <section className="mx-auto w-full max-w-[1440px] px-6 py-10 lg:px-12 lg:py-12 xl:px-[80px]">
+    <section
+      ref={sectionRef}
+      className="mx-auto w-full max-w-[1440px] px-6 py-10 lg:px-12 lg:py-12 xl:px-[80px]"
+    >
       {/* Barra de Filtros + Buscador */}
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -122,7 +155,10 @@ export function RadarListingClient({
               <button
                 key={cat}
                 type="button"
-                onClick={() => setSelectedCategory(cat)}
+                onClick={() => {
+                  setSelectedCategory(cat)
+                  setCurrentPage(1)
+                }}
                 className={`h-[42px] cursor-pointer rounded-full px-5 text-[14px] font-semibold transition sm:text-[15px] ${
                   isActive
                     ? 'border border-[#02F4FF] bg-[#02F4FF] text-[#061D54] shadow-sm'
@@ -140,7 +176,10 @@ export function RadarListingClient({
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setCurrentPage(1)
+            }}
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
             className="h-[44px] w-full rounded-full border border-[#061D54]/50 bg-white pr-4 pl-11 text-[14px] text-[#061D54] outline-none placeholder:text-[#6B7280] focus:border-[#02F4FF] focus:ring-2 focus:ring-[#02F4FF]/30"
@@ -166,8 +205,9 @@ export function RadarListingClient({
           </button>
         </div>
       ) : (
-        <div className="mt-10 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-          {filteredArticles.map((article) => (
+        <>
+          <div className="mt-10 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+            {visibleArticles.map((article) => (
             <Link
               key={article.id || article.slug}
               href={`/radar-norma/${article.slug}`}
@@ -219,8 +259,15 @@ export function RadarListingClient({
                 </div>
               </div>
             </Link>
-          ))}
-        </div>
+            ))}
+          </div>
+
+          <ListingPagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </>
       )}
     </section>
   )

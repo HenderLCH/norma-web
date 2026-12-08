@@ -15,6 +15,7 @@ export interface PageHeroProps {
   mobileWavePosition?: 'left' | 'right'
   showDecorativeBars?: boolean
   titleSize?: 'default' | 'large'
+  fullCoverWave?: boolean
 }
 
 export function PageHero({
@@ -30,22 +31,27 @@ export function PageHero({
   mobileWavePosition = 'left',
   showDecorativeBars = false,
   titleSize = 'default',
+  fullCoverWave = false,
 }: PageHeroProps) {
   const isImageLeft = imagePosition === 'left'
-  const isFullCoverWave = !heroImageUrl && Boolean(heroWaveUrl)
+  const isFullCoverWave = fullCoverWave || (!heroImageUrl && Boolean(heroWaveUrl))
 
   return (
     <section
       id={id}
       className="relative w-full overflow-hidden bg-gradient-to-l from-[#0d40ba] via-[#061d54] via-[52.88%] to-[#061d54]"
     >
-      {/* Fondo / onda a ancho completo cuando no hay foto recortada separada */}
+      {/* Fondo / onda a ancho completo */}
       {isFullCoverWave && heroWaveUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={heroWaveUrl}
           alt=""
-          className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-[center_42%] [mask-image:linear-gradient(to_bottom,transparent_0%,black_8%,black_100%)] lg:block"
+          className={`pointer-events-none absolute inset-0 hidden h-full w-full object-cover lg:block ${
+            fullCoverWave
+              ? 'object-center'
+              : 'object-[center_42%] [mask-image:linear-gradient(to_bottom,transparent_0%,black_8%,black_100%)]'
+          }`}
         />
       )}
 

@@ -26,6 +26,7 @@ export default async function RadarNormaPage() {
         imagePosition="right"
         mobileWavePosition="right"
         titleSize="default"
+        fullCoverWave
       />
 
       <Suspense fallback={null}>

@@ -146,9 +146,9 @@ export function LegalPageView({
           )}
         </div>
 
-        {/* Columna Derecha: Tarjeta fija "En esta página" */}
+        {/* Columna Derecha (en mobile aparece primero): Tarjeta "En esta página" */}
         {sections.length > 0 && (
-          <aside className="rounded-[24px] border border-[#02F4FF] bg-[#F7FDFF] p-6 shadow-[0px_4px_14px_rgba(2,244,255,0.12)] lg:sticky lg:top-28 xl:p-7">
+          <aside className="order-first w-full rounded-[24px] border border-[#02F4FF] bg-[#F7FDFF] p-6 shadow-[0px_4px_14px_rgba(2,244,255,0.12)] lg:order-last lg:sticky lg:top-28 xl:p-7">
             <h2 className="text-[22px] font-bold leading-snug text-[#00204B] xl:text-[24px]">
               En esta página
             </h2>

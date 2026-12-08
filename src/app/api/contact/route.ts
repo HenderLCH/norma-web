@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type { ContactFormPayload } from '@/src/models/contact'
 import { sendContactViaBrevo } from '@/src/services/brevo'
-import joinFormConfig from '@/src/config/joinFormConfig.json'
+import { validatePhoneForCountry } from '@/src/lib/phoneCountries'
 
 // Rate limit simple en memoria por IP (máx. 5 envíos cada 10 minutos)
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
@@ -146,28 +146,17 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Validación de teléfono por país según joinFormConfig.json
+    // Validación de teléfono internacional (todos los países ISO vía libphonenumber-js)
     if (countryCode) {
-      const countryRule = joinFormConfig.countries.find((c) => c.code === countryCode)
-      if (countryRule) {
-        const rawDial = countryRule.dialCode.replace('+', '')
-        let digits = phone.replace(/\D/g, '')
-        if (digits.startsWith(rawDial)) {
-          digits = digits.slice(rawDial.length)
-        }
-        if (countryRule.stripLeadingZero && digits.startsWith('0')) {
-          digits = digits.slice(1)
-        }
-        const countryRegex = new RegExp(countryRule.pattern)
-        if (!countryRegex.test(digits)) {
-          return NextResponse.json(
-            {
-              ok: false,
-              error: `Ingresa un número válido para ${countryRule.name} (ej. ${countryRule.example}).`,
-            },
-            { status: 400 },
-          )
-        }
+      const phoneCheck = validatePhoneForCountry(phone, countryCode)
+      if (!phoneCheck.valid) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: phoneCheck.error || 'Ingresa un número de teléfono válido.',
+          },
+          { status: 400 },
+        )
       }
     } else if (phone.startsWith('+58')) {
       const veDigits = phone.replace(/^\+58/, '').replace(/\D/g, '').replace(/^0/, '')
@@ -199,11 +188,11 @@ export async function POST(req: NextRequest) {
       email,
       phone: phone.slice(0, 40),
       countryCode,
-      profileType: profileType.slice(0, 120),
-      company: company.slice(0, 120),
-      serviceName: serviceName.slice(0, 120),
+      profileType: profileType.slice(0, 300),
+      company: company.slice(0, 160),
+      serviceName: serviceName.slice(0, 160),
       eventTitle: eventTitle.slice(0, 180),
-      mainInterest: mainInterest.slice(0, 120),
+      mainInterest: mainInterest.slice(0, 600),
       howDidYouHear: howDidYouHear.slice(0, 120),
       acceptedCommunications,
       subject: subject.slice(0, 140),
