@@ -5,6 +5,110 @@ import type {
 } from '@/src/models/contact'
 
 const BREVO_API_BASE = 'https://api.brevo.com/v3'
+const ACADEMY_FOLDER_NAME = 'Academia NORMA'
+const courseListCache = new Map<string, number>()
+let cachedAcademyFolderId: number | null = null
+
+async function resolveAcademyFolderId(apiKey: string): Promise<number> {
+  if (cachedAcademyFolderId) return cachedAcademyFolderId
+  const headers = {
+    accept: 'application/json',
+    'content-type': 'application/json',
+    'api-key': apiKey,
+  }
+  try {
+    const res = await fetch(`${BREVO_API_BASE}/contacts/folders?limit=50&offset=0`, {
+      headers,
+      signal: AbortSignal.timeout(6000),
+    })
+    if (res.ok) {
+      const data = (await res.json()) as { folders?: { id: number; name: string }[] }
+      const existing = (data.folders || []).find(
+        (f) => f.name.trim().toLowerCase() === ACADEMY_FOLDER_NAME.toLowerCase(),
+      )
+      if (existing?.id) {
+        cachedAcademyFolderId = existing.id
+        return existing.id
+      }
+    }
+
+    const createRes = await fetch(`${BREVO_API_BASE}/contacts/folders`, {
+      method: 'POST',
+      headers,
+      signal: AbortSignal.timeout(6000),
+      body: JSON.stringify({ name: ACADEMY_FOLDER_NAME }),
+    })
+    if (createRes.ok) {
+      const created = (await createRes.json()) as { id?: number }
+      if (created.id) {
+        cachedAcademyFolderId = created.id
+        return created.id
+      }
+    }
+  } catch {
+    // Fallback al folder por defecto (1)
+  }
+  return 1
+}
+
+function formatCourseListName(eventTitle: string): string {
+  const clean = eventTitle.replace(/\s+/g, ' ').trim()
+  const full = `Academia - ${clean}`
+  return full.length <= 50 ? full : `${full.slice(0, 49).trim()}…`
+}
+
+async function resolveAcademyCourseListId(
+  apiKey: string,
+  eventTitle: string,
+): Promise<number | undefined> {
+  const listName = formatCourseListName(eventTitle)
+  const cacheKey = listName.toLowerCase()
+  const cached = courseListCache.get(cacheKey)
+  if (cached) return cached
+
+  const headers = {
+    accept: 'application/json',
+    'content-type': 'application/json',
+    'api-key': apiKey,
+  }
+
+  try {
+    const folderId = await resolveAcademyFolderId(apiKey)
+
+    const listRes = await fetch(
+      `${BREVO_API_BASE}/contacts/folders/${folderId}/lists?limit=50&offset=0`,
+      { headers, signal: AbortSignal.timeout(6000) },
+    )
+    if (listRes.ok) {
+      const data = (await listRes.json()) as { lists?: { id: number; name: string }[] }
+      const existing = (data.lists || []).find(
+        (l) => l.name.trim().toLowerCase() === cacheKey,
+      )
+      if (existing?.id) {
+        courseListCache.set(cacheKey, existing.id)
+        return existing.id
+      }
+    }
+
+    const createRes = await fetch(`${BREVO_API_BASE}/contacts/lists`, {
+      method: 'POST',
+      headers,
+      signal: AbortSignal.timeout(6000),
+      body: JSON.stringify({ name: listName, folderId }),
+    })
+    if (createRes.ok) {
+      const created = (await createRes.json()) as { id?: number }
+      if (created.id) {
+        courseListCache.set(cacheKey, created.id)
+        return created.id
+      }
+    }
+  } catch (err) {
+    console.warn('[Brevo] No se pudo resolver/crear lista por curso:', err)
+  }
+
+  return undefined
+}
 
 function escapeHtml(value: string): string {
   return value
@@ -238,6 +342,12 @@ export async function sendContactViaBrevo(
     } else if (submissionType === 'academy') {
       const acadList = cfg.academyListId ?? cfg.defaultListId
       if (acadList) listIds.push(acadList)
+      if (payload.eventTitle) {
+        const courseListId = await resolveAcademyCourseListId(cfg.apiKey, payload.eventTitle)
+        if (courseListId && !listIds.includes(courseListId)) {
+          listIds.push(courseListId)
+        }
+      }
       if (payload.acceptedCommunications && cfg.communicationsListId) {
         listIds.push(cfg.communicationsListId)
       }

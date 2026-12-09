@@ -57,6 +57,10 @@ export function LaunchCountdownView() {
       try {
         localStorage.setItem(effectiveCookieName, '1')
         sessionStorage.removeItem(`${effectiveCookieName}_end`)
+        if (isTestMode) {
+          localStorage.removeItem('norma_welcome_modal_seen_v1')
+          document.cookie = 'norma_welcome_modal_seen_v1=; path=/; max-age=0'
+        }
       } catch {
         // Ignore storage restrictions
       }

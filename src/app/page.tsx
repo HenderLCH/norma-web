@@ -10,6 +10,7 @@ import { RadarSection } from './components/radar'
 import { AcademySection } from './components/academy'
 import { ExpressServicesSection } from './components/expressServices'
 import { StayInformedSection } from './components/stayInformed'
+import { WelcomeLaunchModal } from './components/welcomeLaunchModal'
 
 export const dynamic = 'force-dynamic'
 
@@ -76,6 +77,7 @@ export default async function Home() {
       <AcademySection {...landingPageData} />
       <ExpressServicesSection {...landingPageData} />
       <StayInformedSection {...landingPageData} />
+      <WelcomeLaunchModal />
     </div>
   )
 }
