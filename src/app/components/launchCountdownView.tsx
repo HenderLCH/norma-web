@@ -170,16 +170,8 @@ export function LaunchCountdownView() {
           ))}
         </div>
 
-        {/* Tagline inferior */}
-        <div className="mt-9 inline-block text-center sm:mt-11 sm:text-left">
-          <h2 className="text-[22px] font-bold leading-tight text-[#00204B] sm:text-[30px] lg:text-[34px]">
-            {launchConfig.tagline}
-          </h2>
-          <div className="mx-auto mt-1.5 h-[5px] w-[50px] rounded-full bg-[#02F4FF] sm:mx-0" />
-        </div>
-
-        {/* Botón CTA */}
-        <div className="mt-7 sm:mt-8">
+        {/* Botón CTA justo debajo del contador */}
+        <div className="mt-8 sm:mt-10">
           <a
             href={launchConfig.ctaUrl}
             target="_blank"
@@ -188,6 +180,14 @@ export function LaunchCountdownView() {
           >
             {launchConfig.ctaText}
           </a>
+        </div>
+
+        {/* Tagline inferior */}
+        <div className="mt-8 inline-block text-center sm:mt-10 sm:text-left">
+          <h2 className="text-[22px] font-bold leading-tight text-[#00204B] sm:text-[30px] lg:text-[34px]">
+            {launchConfig.tagline}
+          </h2>
+          <div className="mx-auto mt-1.5 h-[5px] w-[50px] rounded-full bg-[#02F4FF] sm:mx-0" />
         </div>
       </section>
 
