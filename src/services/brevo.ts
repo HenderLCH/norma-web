@@ -137,7 +137,7 @@ export async function sendContactViaBrevo(
 
   const logoUrl =
     process.env.BREVO_LOGO_URL?.trim() ||
-    'https://pub-3cfc0572f6a6402ea1afb9ba6dae19ec.r2.dev/norma-logo-claro.png?v=2'
+    'https://pub-3cfc0572f6a6402ea1afb9ba6dae19ec.r2.dev/norma-logo-claro.png?v=5'
 
   const htmlContent = `
     <div style="font-family: Arial, Helvetica, sans-serif; color: #061D54; max-width: 600px; margin: 0 auto; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden;">

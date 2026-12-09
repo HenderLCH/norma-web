@@ -211,7 +211,7 @@ export function NavClient({ headerNav }: NavClientProps) {
   const ctaHref = normalizeNavHref(headerNav.ctaButtonUrl || '/#asesoria')
   const lightHeaderLogoUrl = headerNav.logoUrl || '/images/norma-logo-light.png'
   const darkHeaderLogoUrl =
-    'https://pub-3cfc0572f6a6402ea1afb9ba6dae19ec.r2.dev/norma-logo-claro.png?v=2'
+    'https://pub-3cfc0572f6a6402ea1afb9ba6dae19ec.r2.dev/norma-logo-claro.png?v=5'
 
   return (
     <div className="mx-auto flex h-[88px] max-w-[1440px] items-center justify-between gap-4 px-5 lg:h-[113px] lg:px-8 xl:px-[63px]">
