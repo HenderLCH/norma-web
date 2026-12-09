@@ -44,6 +44,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
         imagePosition="right"
         mobileWavePosition="right"
         titleSize="default"
+        fullCoverWave
       />
       <ServiceDetailContent {...service} availableServices={availableServices} />
     </div>

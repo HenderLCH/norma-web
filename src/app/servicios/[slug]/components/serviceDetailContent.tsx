@@ -26,6 +26,46 @@ export function ServiceDetailContent({
   ctaImageUrl,
   availableServices = [],
 }: ServiceDetailContentProps) {
+  const ctaBanner = (
+    <div className="relative w-full max-w-[742px] overflow-hidden rounded-[28px] bg-[#00204B] sm:h-[349px] sm:rounded-[40px]">
+      {ctaImageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={ctaImageUrl}
+          alt={`${ctaTitlePrefix} ${ctaTitleHighlight}`}
+          className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-center sm:block"
+        />
+      )}
+
+      {ctaImageUrl && (
+        <div className="relative h-[220px] w-full overflow-hidden sm:hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={ctaImageUrl}
+            alt={`${ctaTitlePrefix} ${ctaTitleHighlight}`}
+            className="h-full w-full object-cover object-right-top"
+          />
+        </div>
+      )}
+
+      <div className="relative z-10 flex flex-col justify-center bg-gradient-to-b from-[#061d54] to-[#00204B] px-6 py-8 sm:h-full sm:w-[42%] sm:bg-none sm:py-7 sm:pr-2 sm:pl-9">
+        <h3 className="text-[28px] font-bold leading-[1.15] text-white sm:max-w-[230px] sm:text-[31px] sm:leading-[38px] xl:text-[34px] xl:leading-[42px]">
+          <span>{ctaTitlePrefix}</span>{' '}
+          <span className="text-[#02F4FF]">{ctaTitleHighlight}</span>
+        </h3>
+        <div className="mt-2 h-[5px] w-[40px] rounded-full bg-white" />
+
+        <div className="mt-6 flex justify-center sm:justify-start">
+          <ServiceRequestTrigger
+            buttonText={ctaButtonText}
+            defaultServiceTitle={title}
+            availableServices={availableServices}
+          />
+        </div>
+      </div>
+    </div>
+  )
+
   return (
     <section className="mx-auto w-full max-w-[1440px] px-6 py-14 lg:px-12 xl:px-[90px]">
       <div className="grid gap-12 lg:grid-cols-[1.55fr_1fr] lg:items-start xl:gap-16">
@@ -61,44 +101,8 @@ export function ServiceDetailContent({
             </ul>
           </div>
 
-          {/* Banner CTA Interno: ¿Necesitas respaldo legal para tu empresa? */}
-          <div className="relative mt-14 w-full max-w-[742px] overflow-hidden rounded-[28px] bg-[#00204B] sm:h-[349px] sm:rounded-[40px]">
-            {ctaImageUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={ctaImageUrl}
-                alt={`${ctaTitlePrefix} ${ctaTitleHighlight}`}
-                className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-center sm:block"
-              />
-            )}
-
-            {ctaImageUrl && (
-              <div className="relative h-[220px] w-full overflow-hidden sm:hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={ctaImageUrl}
-                  alt={`${ctaTitlePrefix} ${ctaTitleHighlight}`}
-                  className="h-full w-full object-cover object-right-top"
-                />
-              </div>
-            )}
-
-            <div className="relative z-10 flex flex-col justify-center bg-gradient-to-b from-[#061d54] to-[#00204B] px-6 py-8 sm:h-full sm:w-[42%] sm:bg-none sm:py-7 sm:pr-2 sm:pl-9">
-              <h3 className="text-[28px] font-bold leading-[1.15] text-white sm:max-w-[230px] sm:text-[31px] sm:leading-[38px] xl:text-[34px] xl:leading-[42px]">
-                <span>{ctaTitlePrefix}</span>{' '}
-                <span className="text-[#02F4FF]">{ctaTitleHighlight}</span>
-              </h3>
-              <div className="mt-2 h-[5px] w-[40px] rounded-full bg-white" />
-
-              <div className="mt-6 flex justify-center sm:justify-start">
-                <ServiceRequestTrigger
-                  buttonText={ctaButtonText}
-                  defaultServiceTitle={title}
-                  availableServices={availableServices}
-                />
-              </div>
-            </div>
-          </div>
+          {/* Banner CTA Interno en Desktop */}
+          <div className="mt-14 hidden lg:block">{ctaBanner}</div>
         </div>
 
         {/* Columna Derecha: Ideal para + Requisitos generales + Información importante */}
@@ -163,6 +167,9 @@ export function ServiceDetailContent({
           </div>
         </aside>
       </div>
+
+      {/* Banner CTA Interno al final en Mobile */}
+      <div className="mt-12 lg:hidden">{ctaBanner}</div>
     </section>
   )
 }
