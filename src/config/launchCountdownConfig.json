@@ -1,6 +1,6 @@
 {
-  "enabled": true,
-  "mode": "test",
+  "enabled": false,
+  "mode": "date",
   "testDurationSeconds": 30,
   "targetDateIso": "2026-12-12T18:00:00-04:00",
   "cookieName": "norma_launch_completed_v1",
