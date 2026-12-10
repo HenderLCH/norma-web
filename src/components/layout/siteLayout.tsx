@@ -3,6 +3,7 @@ import { NavBar } from './appbar/navbar/navbar'
 import Footer from './footer/footer'
 import { ScrollToTopButton } from './scrollToTopButton'
 import { CookieConsentModal } from './cookieConsentModal'
+import { NormaChatWidget } from './normaChatWidget'
 
 export function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
       <ScrollToTopButton />
       <Footer />
       <CookieConsentModal />
+      <NormaChatWidget />
     </div>
   )
 }
