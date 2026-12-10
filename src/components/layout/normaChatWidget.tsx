@@ -634,7 +634,7 @@ export function NormaChatWidget() {
                 aria-label="Cerrar chat"
                 className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition hover:bg-white/15"
               >
-                <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
@@ -862,7 +862,7 @@ export function NormaChatWidget() {
               <svg
                 aria-hidden="true"
                 viewBox="0 0 18 14"
-                className="pointer-events-none absolute -right-1.5 -bottom-1.5 h-3.5 w-4.5 text-[#00204B]"
+                className="pointer-events-none absolute -right-1.5 -bottom-1.5 h-3.5 w-[18px] text-[#00204B]"
                 fill="currentColor"
               >
                 <path d="M0 0 L14 0 L18 14 L2 10 Z" />
