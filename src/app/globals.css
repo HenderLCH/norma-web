@@ -29,3 +29,23 @@ body {
   color: #141414;
   font-family: var(--font-poppins), sans-serif;
 }
+
+@keyframes normaChatPop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.75);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-norma-chat-pop {
+  transform-origin: bottom right;
+  animation: normaChatPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}

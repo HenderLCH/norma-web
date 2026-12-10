@@ -208,7 +208,7 @@ export function NavClient({ headerNav }: NavClientProps) {
     }
   }
 
-  const ctaHref = normalizeNavHref(headerNav.ctaButtonUrl || '/#asesoria')
+  const ctaHref = normalizeNavHref(headerNav.ctaButtonUrl || '/unete-a-norma')
   const lightHeaderLogoUrl = headerNav.logoUrl || '/images/norma-logo-light.png'
   const darkHeaderLogoUrl =
     'https://pub-3cfc0572f6a6402ea1afb9ba6dae19ec.r2.dev/norma-logo-claro.png?v=5'

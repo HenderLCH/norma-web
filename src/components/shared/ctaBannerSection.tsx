@@ -1,7 +1,7 @@
 import React from 'react'
-import Link from 'next/link'
 import { ArrowRightIcon } from '@/src/styles/icons/icons'
 import { RichTextBlock } from '@/src/components/shared/richTextBlock'
+import { ChatActionLink } from '@/src/components/shared/chatActionLink'
 
 export interface CtaBannerSectionProps {
   titlePrefix: string
@@ -90,13 +90,14 @@ export function CtaBannerSection({
             />
 
             <div className="mt-6 flex justify-center sm:justify-start">
-              <Link
-                href={buttonUrl || '/#asesoria'}
+              <ChatActionLink
+                href={buttonUrl}
+                label={buttonText}
                 className="inline-flex h-[46px] min-w-[197px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#02F4FF] px-6 text-[15px] font-semibold whitespace-nowrap text-[#061D54] shadow-lg transition hover:brightness-105 lg:text-[16px]"
               >
                 <span>{buttonText}</span>
                 <ArrowRightIcon className="h-5 w-5 shrink-0" />
-              </Link>
+              </ChatActionLink>
             </div>
           </div>
         </div>
@@ -154,13 +155,14 @@ export function CtaBannerSection({
           />
 
           <div className="mt-7">
-            <Link
-              href={buttonUrl || '/#asesoria'}
+            <ChatActionLink
+              href={buttonUrl}
+              label={buttonText}
               className="inline-flex h-[48px] min-w-[197px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#02F4FF] px-6 text-[16px] font-semibold whitespace-nowrap text-[#061D54] shadow-lg transition hover:brightness-105"
             >
               <span>{buttonText}</span>
               <ArrowRightIcon className="h-5 w-5 shrink-0" />
-            </Link>
+            </ChatActionLink>
           </div>
         </div>
       </div>

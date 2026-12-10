@@ -84,56 +84,47 @@ function formatSessionTime(ts: number): string {
   }
 }
 
-function playSoftReplyChime(): Promise<boolean> {
-  if (typeof window === 'undefined') return Promise.resolve(false)
+function playSoftReplyChime(): boolean {
+  if (typeof window === 'undefined') return false
   try {
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    if (!AudioCtx) return Promise.resolve(false)
+    if (!AudioCtx) return false
     const ctx = new AudioCtx()
     if (ctx.state === 'suspended') {
-      return ctx
-        .resume()
-        .then(() => {
-          const osc = ctx.createOscillator()
-          const gain = ctx.createGain()
-          osc.type = 'sine'
-          osc.frequency.setValueAtTime(660, ctx.currentTime)
-          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.09)
-          gain.gain.setValueAtTime(0.06, ctx.currentTime)
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22)
-          osc.connect(gain)
-          gain.connect(ctx.destination)
-          osc.start()
-          osc.stop(ctx.currentTime + 0.24)
-          osc.onended = () => {
-            void ctx.close()
-          }
-          return true
-        })
-        .catch(() => {
-          void ctx.close()
-          return false
-        })
+      void ctx.close()
+      return false
     }
-    const osc = ctx.createOscillator()
+    const now = ctx.currentTime
+    // Dos tonos suaves tipo notificación push (Sol5 -> Do6)
+    const osc1 = ctx.createOscillator()
+    const osc2 = ctx.createOscillator()
     const gain = ctx.createGain()
-    osc.type = 'sine'
-    osc.frequency.setValueAtTime(660, ctx.currentTime)
-    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.09)
-    gain.gain.setValueAtTime(0.06, ctx.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22)
-    osc.connect(gain)
+
+    osc1.type = 'sine'
+    osc2.type = 'sine'
+    osc1.frequency.setValueAtTime(784, now)
+    osc2.frequency.setValueAtTime(1046.5, now + 0.085)
+
+    gain.gain.setValueAtTime(0.001, now)
+    gain.gain.linearRampToValueAtTime(0.14, now + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34)
+
+    osc1.connect(gain)
+    osc2.connect(gain)
     gain.connect(ctx.destination)
-    osc.start()
-    osc.stop(ctx.currentTime + 0.24)
-    osc.onended = () => {
+
+    osc1.start(now)
+    osc1.stop(now + 0.12)
+    osc2.start(now + 0.085)
+    osc2.stop(now + 0.35)
+    osc2.onended = () => {
       void ctx.close()
     }
-    return Promise.resolve(true)
+    return true
   } catch {
-    return Promise.resolve(false)
+    return false
   }
 }
 
@@ -263,6 +254,7 @@ export function NormaChatWidget() {
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
+  const widgetRef = useRef<HTMLDivElement | null>(null)
 
   // Cargar sesiones previas desde localStorage
   useEffect(() => {
@@ -308,43 +300,52 @@ export function NormaChatWidget() {
     }
   }, [pathname])
 
-  // Mostrar burbuja de saludo tipo notificación push a los 1.8s (una vez por sesión de pestaña) + pitido suave en desktop
+  // Mostrar burbuja de saludo tipo notificación push a los 1.2s + pitido suave en desktop
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem('norma_chat_greeting_shown') === '1') return
-    } catch {
-      // Ignore
+    let cleanupUnlock: (() => void) | null = null
+    let greetingVisible = false
+    let chimePlayed = false
+
+    const tryPlayNow = () => {
+      if (chimePlayed) return true
+      const ok = playSoftReplyChime()
+      if (ok) {
+        chimePlayed = true
+        cleanupUnlock?.()
+      }
+      return ok
     }
 
-    let cleanupUnlock: (() => void) | null = null
+    const onFirstInteraction = (ev: Event) => {
+      // Si el usuario interactuó directamente con el widget del chat, no disparar el pitido de saludo
+      if (widgetRef.current && ev.target instanceof Node && widgetRef.current.contains(ev.target)) {
+        cleanupUnlock?.()
+        return
+      }
+      if (greetingVisible) {
+        tryPlayNow()
+      }
+    }
+
+    const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 768
+    if (isDesktop) {
+      window.addEventListener('pointerdown', onFirstInteraction, true)
+      window.addEventListener('keydown', onFirstInteraction, true)
+      cleanupUnlock = () => {
+        window.removeEventListener('pointerdown', onFirstInteraction, true)
+        window.removeEventListener('keydown', onFirstInteraction, true)
+      }
+    }
 
     const timer = setTimeout(() => {
+      greetingVisible = true
       setShowGreetingBubble(true)
       setHasUnreadGreeting(true)
-      try {
-        sessionStorage.setItem('norma_chat_greeting_shown', '1')
-      } catch {
-        // Ignore
-      }
 
-      const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 768
       if (isDesktop) {
-        void playSoftReplyChime().then((played) => {
-          if (played) return
-          // Si el navegador bloqueó el audio antes de la primera interacción, lo dispara una sola vez al primer clic/tecla
-          const onFirstInteraction = () => {
-            void playSoftReplyChime()
-            cleanupUnlock?.()
-          }
-          window.addEventListener('pointerdown', onFirstInteraction, { once: true })
-          window.addEventListener('keydown', onFirstInteraction, { once: true })
-          cleanupUnlock = () => {
-            window.removeEventListener('pointerdown', onFirstInteraction)
-            window.removeEventListener('keydown', onFirstInteraction)
-          }
-        })
+        tryPlayNow()
       }
-    }, 1800)
+    }, 1200)
 
     return () => {
       clearTimeout(timer)
@@ -352,15 +353,67 @@ export function NormaChatWidget() {
     }
   }, [])
 
-  // Evento global para abrir el chat desde cualquier botón de la web
+  // En mobile (< 768px), bloquear scroll e interacción del fondo mientras el chat esté abierto
+  useEffect(() => {
+    if (!open) return
+
+    const applyLock = () => {
+      const isMobile = window.innerWidth < 768
+      if (isMobile) {
+        document.documentElement.style.overflow = 'hidden'
+        document.body.style.overflow = 'hidden'
+        document.body.style.overscrollBehavior = 'none'
+      } else {
+        document.documentElement.style.overflow = ''
+        document.body.style.overflow = ''
+        document.body.style.overscrollBehavior = ''
+      }
+    }
+
+    applyLock()
+    window.addEventListener('resize', applyLock)
+
+    return () => {
+      window.removeEventListener('resize', applyLock)
+      document.documentElement.style.overflow = ''
+      document.body.style.overflow = ''
+      document.body.style.overscrollBehavior = ''
+    }
+  }, [open])
+
+  // Evento global + interceptación de todos los botones "Habla con NORMA" en el sitio
   useEffect(() => {
     const handleOpen = () => {
       setOpen(true)
       setShowGreetingBubble(false)
       setHasUnreadGreeting(false)
     }
+
+    const handleGlobalClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null
+      const trigger = target?.closest('a, button') as HTMLElement | null
+      if (!trigger) return
+      if (widgetRef.current?.contains(trigger)) return
+
+      const label = (trigger.textContent || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim()
+      const href = trigger.getAttribute('href') || ''
+
+      if (label.includes('habla con norma') || href === '#chat' || href === '/#chat') {
+        e.preventDefault()
+        handleOpen()
+      }
+    }
+
     window.addEventListener('norma:open-chat', handleOpen)
-    return () => window.removeEventListener('norma:open-chat', handleOpen)
+    document.addEventListener('click', handleGlobalClick, true)
+    return () => {
+      window.removeEventListener('norma:open-chat', handleOpen)
+      document.removeEventListener('click', handleGlobalClick, true)
+    }
   }, [])
 
   const activeSession =
@@ -496,14 +549,24 @@ export function NormaChatWidget() {
   }
 
   return (
-    <div className="fixed right-4 bottom-4 z-[95] flex flex-col items-end sm:right-6 sm:bottom-6">
-      {/* Ventana del Chat */}
-      {open && activeSession && (
+    <>
+      {/* Overlay bloqueador en mobile para impedir scroll e interacción con el sitio */}
+      {open && (
         <div
-          role="dialog"
-          aria-label="Chat con NORMA"
-          className="mb-3 flex h-[min(78dvh,590px)] w-[calc(100vw-32px)] max-w-[400px] flex-col overflow-hidden rounded-[24px] border-2 border-[#02F4FF] bg-white shadow-[0_16px_48px_rgba(6,29,84,0.28)]"
-        >
+          aria-hidden="true"
+          className="fixed inset-0 z-[94] touch-none bg-[#061D54]/55 backdrop-blur-[2px] md:hidden"
+        />
+      )}
+
+      <div ref={widgetRef} className="fixed right-4 bottom-4 z-[95] flex flex-col items-end sm:right-6 sm:bottom-6">
+        {/* Ventana del Chat */}
+        {open && activeSession && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Chat con NORMA"
+            className="fixed inset-3 z-[96] flex flex-col overflow-hidden rounded-[24px] border-2 border-[#02F4FF] bg-white shadow-[0_16px_48px_rgba(6,29,84,0.32)] md:static md:inset-auto md:z-auto md:mb-3 md:h-[min(78dvh,590px)] md:w-[400px]"
+          >
           {/* Cabecera */}
           <div className="flex shrink-0 items-center justify-between gap-2 bg-gradient-to-r from-[#061D54] to-[#0D40BA] px-4 py-3.5 text-white">
             <div className="flex min-w-0 items-center gap-3">
@@ -555,6 +618,18 @@ export function NormaChatWidget() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
+                title="Minimizar chat"
+                aria-label="Minimizar chat"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition hover:bg-white/15"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
                 title="Cerrar chat"
                 aria-label="Cerrar chat"
                 className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition hover:bg-white/15"
@@ -591,7 +666,7 @@ export function NormaChatWidget() {
 
           {/* Vista de Historial de Sesiones (múltiples session_id) o Conversación activa */}
           {showSessionsDrawer ? (
-            <div className="flex flex-1 flex-col overflow-y-auto bg-white p-3">
+            <div className="flex flex-1 flex-col overflow-y-auto overscroll-contain bg-white p-3">
               <div className="mb-2 flex items-center justify-between">
                 <p className="text-[12.5px] font-bold text-[#00204B]">
                   Tus conversaciones ({sessions.length})
@@ -654,7 +729,7 @@ export function NormaChatWidget() {
           ) : (
             <>
               {/* Mensajes */}
-              <div className="flex-1 space-y-3 overflow-y-auto bg-[#FAFDFF] px-3.5 py-4">
+              <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#FAFDFF] px-3.5 py-4">
                 {activeSession.messages.map((msg) => {
                   const isUser = msg.role === 'user'
                   return (
@@ -756,12 +831,15 @@ export function NormaChatWidget() {
       )}
 
       {/* Burbuja flotante de saludo tipo notificación push (diseño Figma) + avatar NORMA */}
-      <div className="relative flex items-end">
+      <div className={`relative flex items-end ${open ? 'hidden md:flex' : ''}`}>
         {!open && showGreetingBubble && (
-          <div className="relative mr-[-12px] mb-10 max-w-[235px] animate-[fadeInUp_0.35s_ease-out]">
+          <div className="animate-norma-chat-pop relative mr-[-12px] mb-10 max-w-[235px]">
             <button
               type="button"
-              onClick={() => setShowGreetingBubble(false)}
+              onClick={() => {
+                setShowGreetingBubble(false)
+                setHasUnreadGreeting(false)
+              }}
               aria-label="Ocultar saludo"
               className="absolute -top-2 -left-2 z-10 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-white text-[11px] font-bold text-[#00204B] shadow"
             >
@@ -830,6 +908,7 @@ export function NormaChatWidget() {
           )}
         </button>
       </div>
-    </div>
+      </div>
+    </>
   )
 }

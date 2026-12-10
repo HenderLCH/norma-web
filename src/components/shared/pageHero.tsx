@@ -1,7 +1,7 @@
 import React from 'react'
-import Link from 'next/link'
 import { ArrowRightIcon } from '@/src/styles/icons/icons'
 import { RichTextBlock } from '@/src/components/shared/richTextBlock'
+import { ChatActionLink } from '@/src/components/shared/chatActionLink'
 
 export interface PageHeroProps {
   id?: string
@@ -119,15 +119,16 @@ export function PageHero({
             }`}
           />
 
-          {ctaText && ctaUrl && (
+          {ctaText && (
             <div className="mt-10 xl:mt-[54px]">
-              <Link
+              <ChatActionLink
                 href={ctaUrl}
+                label={ctaText}
                 className="inline-flex h-[48px] min-w-[235px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#02F4FF] px-6 text-[16px] font-semibold whitespace-nowrap text-[#061D54] shadow-lg transition hover:brightness-105"
               >
                 <span>{ctaText}</span>
                 <ArrowRightIcon className="h-5 w-5 shrink-0" />
-              </Link>
+              </ChatActionLink>
             </div>
           )}
         </div>

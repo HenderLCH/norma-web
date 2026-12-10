@@ -1,6 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { getFooterData } from '@/src/datasource/footer'
+import { ChatActionLink } from '@/src/components/shared/chatActionLink'
 import {
   ArrowRightIcon,
   ClockOutlineIcon,
@@ -138,13 +139,14 @@ export async function Footer() {
             </div>
 
             <div className="mt-6">
-              <Link
+              <ChatActionLink
                 href={normalizeHref(footerContent.ctaButtonUrl)}
-                className="inline-flex h-[48px] w-[235px] max-w-full items-center justify-center gap-2 rounded-full bg-[#02F4FF] px-6 text-[16px] font-semibold whitespace-nowrap text-[#061D54] transition hover:brightness-105"
+                label={footerContent.ctaButtonText}
+                className="inline-flex h-[48px] w-[235px] max-w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#02F4FF] px-6 text-[16px] font-semibold whitespace-nowrap text-[#061D54] transition hover:brightness-105"
               >
                 <span>{footerContent.ctaButtonText}</span>
                 <ArrowRightIcon className="h-5 w-5 shrink-0" />
-              </Link>
+              </ChatActionLink>
             </div>
           </div>
         </div>

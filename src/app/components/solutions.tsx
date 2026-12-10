@@ -4,6 +4,7 @@ import React, { useRef, useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { LandingPageDto } from '@/src/models/landingPage'
 import { ArrowRightCircleIcon, ArrowRightIcon } from '@/src/styles/icons/icons'
+import { ChatActionLink } from '@/src/components/shared/chatActionLink'
 
 export function SolutionsSection({
   solutionsTitle,
@@ -286,13 +287,14 @@ export function SolutionsSection({
             </ul>
 
             <div className="mt-8">
-              <a
+              <ChatActionLink
                 href={advisoryCtaUrl}
+                label={advisoryCtaText}
                 className="inline-flex h-[48px] min-w-[235px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#02F4FF] px-6 text-[16px] font-semibold whitespace-nowrap text-[#061D54] shadow-lg transition hover:brightness-105"
               >
                 <span>{advisoryCtaText}</span>
                 <ArrowRightIcon className="h-5 w-5 shrink-0" />
-              </a>
+              </ChatActionLink>
             </div>
           </div>
         </div>
