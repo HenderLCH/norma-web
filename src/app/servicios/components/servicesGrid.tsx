@@ -2,6 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import { ServiceDetailDto } from '@/src/models/servicesPage'
 import { ArrowRightCircleIcon } from '@/src/styles/icons/icons'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 interface ServicesGridSectionProps {
   servicesTitle: string
@@ -23,9 +24,10 @@ export function ServicesGridSection({
           </h2>
           <div className="mt-1.5 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
         </div>
-        <p className="mx-auto mt-3 max-w-[680px] text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px]">
-          {servicesSubtitle}
-        </p>
+        <RichTextBlock
+          text={servicesSubtitle}
+          className="mx-auto mt-3 max-w-[680px] text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px]"
+        />
       </div>
 
       <div className="mt-14 flex flex-wrap justify-center gap-7">
@@ -49,9 +51,10 @@ export function ServicesGridSection({
                 {service.title}
               </h3>
               <div className="mt-1.5 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
-              <p className="mt-3 text-justify text-[14px] font-normal leading-[22px] text-[#141414]">
-                {service.shortDescription}
-              </p>
+              <RichTextBlock
+                text={service.shortDescription}
+                className="mt-3 text-justify text-[14px] font-normal leading-[22px] text-[#141414]"
+              />
             </div>
 
             <div className="mt-4 flex justify-end">

@@ -1,5 +1,6 @@
 import React from 'react'
 import { AboutPageDto } from '@/src/models/aboutPage'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 import { SplitFeatureSection } from '@/src/components/shared/splitFeatureSection'
 
 export function WhoWeAreSection({
@@ -38,9 +39,10 @@ export function WhoWeAreSection({
                   <h3 className="mt-5 text-[26px] font-bold leading-tight text-[#061D54] xl:text-[32px]">
                     {pillar.title}
                   </h3>
-                  <p className="mt-2 max-w-[270px] text-[15px] font-normal leading-[22px] text-[#061D54] xl:text-[16px]">
-                    {pillar.description}
-                  </p>
+                  <RichTextBlock
+                    text={pillar.description}
+                    className="mt-2 max-w-[270px] text-[15px] font-normal leading-[22px] text-[#061D54] xl:text-[16px]"
+                  />
                 </div>
 
                 {idx < (pillars?.length || 0) - 1 && (

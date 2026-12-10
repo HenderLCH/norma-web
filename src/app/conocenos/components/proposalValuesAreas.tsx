@@ -2,6 +2,7 @@ import React from 'react'
 import { AboutPageDto } from '@/src/models/aboutPage'
 import { SplitFeatureSection } from '@/src/components/shared/splitFeatureSection'
 import { SpecialtyAreasGrid } from './specialtyAreasGrid'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 export function ProposalValuesAreasSection({
   proposalEyebrow,
@@ -57,9 +58,10 @@ export function ProposalValuesAreasSection({
                 <div className="mt-1.5 h-[5px] w-[45px] rounded-full bg-[#02F4FF]" />
               </div>
 
-              <p className="mt-3 text-[15px] font-normal leading-[21px] text-[#061D54] xl:text-[16px]">
-                {val.description}
-              </p>
+              <RichTextBlock
+                text={val.description}
+                className="mt-3 text-[15px] font-normal leading-[21px] text-[#061D54] xl:text-[16px]"
+              />
             </div>
           ))}
         </div>

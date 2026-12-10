@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react'
 import { LandingPageDto } from '@/src/models/landingPage'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 export function WhyNormaSection({
   whyTitle,
@@ -115,9 +116,10 @@ export function WhyNormaSection({
                   {item.title}
                 </h3>
                 <div className="mt-2 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
-                <p className="mt-4 text-justify text-[14px] font-normal leading-[26px] text-[#141414]">
-                  {item.description}
-                </p>
+                <RichTextBlock
+                  text={item.description}
+                  className="mt-4 text-justify text-[14px] font-normal leading-[26px] text-[#141414]"
+                />
               </div>
             ))}
           </div>
@@ -198,9 +200,10 @@ export function WhyNormaSection({
                 {item.title}
               </h3>
               <div className="mt-2 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
-              <p className="mt-4 text-justify text-[14px] font-normal leading-[26px] text-[#141414] xl:leading-[29px]">
-                {item.description}
-              </p>
+              <RichTextBlock
+                text={item.description}
+                className="mt-4 text-justify text-[14px] font-normal leading-[26px] text-[#141414] xl:leading-[29px]"
+              />
             </div>
           ))}
         </div>

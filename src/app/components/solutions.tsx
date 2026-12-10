@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { LandingPageDto } from '@/src/models/landingPage'
 import { ArrowRightCircleIcon, ArrowRightIcon } from '@/src/styles/icons/icons'
 import { ChatActionLink } from '@/src/components/shared/chatActionLink'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 export function SolutionsSection({
   solutionsTitle,
@@ -100,9 +101,10 @@ export function SolutionsSection({
                       {card.title}
                     </h3>
                     <div className="mt-1.5 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
-                    <p className="mt-3 text-[14px] font-normal leading-[21px] text-[#141414]">
-                      {card.description}
-                    </p>
+                    <RichTextBlock
+                      text={card.description}
+                      className="mt-3 text-[14px] font-normal leading-[21px] text-[#141414]"
+                    />
                   </div>
                 </div>
 
@@ -199,9 +201,10 @@ export function SolutionsSection({
                     {card.title}
                   </h3>
                   <div className="mt-1.5 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
-                  <p className="mt-3 text-[14px] font-normal leading-[21px] text-[#141414]">
-                    {card.description}
-                  </p>
+                  <RichTextBlock
+                    text={card.description}
+                    className="mt-3 text-[14px] font-normal leading-[21px] text-[#141414]"
+                  />
                 </div>
               </div>
 

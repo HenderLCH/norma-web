@@ -1,6 +1,7 @@
 import React from 'react'
 import { LandingPageDto } from '@/src/models/landingPage'
 import { ArrowRightIcon } from '@/src/styles/icons/icons'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 export function ExpressServicesSection({
   expressTitle,
@@ -17,9 +18,10 @@ export function ExpressServicesSection({
             {expressTitle}
           </h2>
           <div className="mt-1 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
-          <p className="mt-4 text-[18px] font-normal leading-[29px] text-[#141414] sm:text-[19px]">
-            {expressSubtitle}
-          </p>
+          <RichTextBlock
+            text={expressSubtitle}
+            className="mt-4 text-[18px] font-normal leading-[29px] text-[#141414] sm:text-[19px]"
+          />
         </div>
 
         <a
@@ -50,9 +52,10 @@ export function ExpressServicesSection({
                 {card.title}
               </h3>
               <div className="mt-1 h-[5px] w-[40px] rounded-[2px] bg-[#02F4FF]" />
-              <p className="mt-2 text-[13px] font-normal leading-[20px] text-[#141414] xl:text-[14px] xl:leading-[21px]">
-                {card.description}
-              </p>
+              <RichTextBlock
+                text={card.description}
+                className="mt-2 text-[13px] font-normal leading-[20px] text-[#141414] xl:text-[14px] xl:leading-[21px]"
+              />
             </div>
           </div>
         ))}

@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react'
 import { ProfileSupportAreaDto } from '@/src/models/profilePage'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 interface SupportAreasSectionProps {
   title: string
@@ -78,13 +79,12 @@ export function SupportAreasSection({ title, subtitle, areas }: SupportAreasSect
         >
           {area.title}
         </h3>
-        <p
+        <RichTextBlock
+          text={area.description}
           className={`mt-2 font-normal text-[#061D54] ${
             isThreeOrLess ? 'text-[14px] leading-[20px]' : 'text-[12px] leading-[18px]'
           }`}
-        >
-          {area.description}
-        </p>
+        />
       </div>
     </>
   )
