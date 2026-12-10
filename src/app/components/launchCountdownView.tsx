@@ -164,7 +164,10 @@ export function LaunchCountdownView() {
               key={unit.label}
               className="flex flex-col items-center justify-center rounded-[16px] border-[1.5px] border-[#02F4FF] bg-white px-3 py-5 shadow-[0_4px_16px_rgba(2,244,255,0.08)] sm:rounded-[18px] sm:py-6"
             >
-              <span className="text-[40px] font-bold leading-none tracking-tight text-[#00204B] tabular-nums sm:text-[52px] lg:text-[58px]">
+              <span
+                suppressHydrationWarning
+                className="text-[40px] font-bold leading-none tracking-tight text-[#00204B] tabular-nums sm:text-[52px] lg:text-[58px]"
+              >
                 {unit.value}
               </span>
               <span className="mt-2.5 text-[13px] font-medium tracking-[0.06em] text-[#141414] uppercase sm:text-[15px]">

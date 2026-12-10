@@ -2,7 +2,7 @@
   "enabled": false,
   "mode": "date",
   "testDurationSeconds": 30,
-  "targetDateIso": "2026-12-12T18:00:00-04:00",
+  "targetDateIso": "2026-12-10T10:10:00-04:00",
   "cookieName": "norma_launch_completed_v1",
   "logoUrl": "/images/norma-logo-light.png",
   "topLabel": "12 de Diciembre - Lanzamiento",

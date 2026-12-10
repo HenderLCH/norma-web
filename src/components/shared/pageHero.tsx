@@ -152,7 +152,7 @@ export function PageHero({
         )}
 
         {/* Fallback visual en Mobile cuando solo existe la imagen de fondo/onda */}
-        {isFullCoverWave && heroWaveUrl && (
+        {!heroImageUrl && isFullCoverWave && heroWaveUrl && (
           <div className="relative h-[300px] w-full overflow-hidden sm:h-[360px] lg:hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
