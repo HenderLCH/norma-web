@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import type { AcademyLearningDto } from '@/src/models/academyPage'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 interface AcademyDetailTabsProps {
   description?: string
@@ -57,9 +58,10 @@ export function AcademyDetailTabs({
       {activeTab === 'description' ? (
         <div className="mt-6">
           {description && (
-            <p className="whitespace-pre-line text-[16px] font-normal leading-[1.7] text-[#141414] sm:text-[17px]">
-              {description}
-            </p>
+            <RichTextBlock
+              text={description}
+              className="text-[16px] font-normal leading-[1.7] text-[#141414] sm:text-[17px]"
+            />
           )}
 
           {learnings.length > 0 && (
@@ -114,9 +116,10 @@ export function AcademyDetailTabs({
                 <p className="mt-0.5 text-[14.5px] font-semibold text-[#0D40BA]">{speakerRole}</p>
               )}
               {speakerBio && (
-                <p className="mt-3 whitespace-pre-line text-[15px] leading-[1.65] text-[#141414]">
-                  {speakerBio}
-                </p>
+                <RichTextBlock
+                  text={speakerBio}
+                  className="mt-3 text-[15px] leading-[1.65] text-[#141414]"
+                />
               )}
             </div>
           </div>

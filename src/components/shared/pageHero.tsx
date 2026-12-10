@@ -1,6 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { ArrowRightIcon } from '@/src/styles/icons/icons'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 export interface PageHeroProps {
   id?: string
@@ -110,13 +111,13 @@ export function PageHero({
 
           <div className="mt-[10px] h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
 
-          <p
-            className={`mt-7 whitespace-pre-line text-[17px] font-normal leading-[28px] text-white sm:text-[18px] sm:leading-[28px] xl:mt-[34px] xl:text-[19px] xl:leading-[29px] ${
+          <RichTextBlock
+            text={subtitle}
+            linkClassName="[&_a]:underline [&_a]:text-[#02F4FF]"
+            className={`mt-7 text-[17px] font-normal leading-[28px] text-white sm:text-[18px] sm:leading-[28px] xl:mt-[34px] xl:text-[19px] xl:leading-[29px] ${
               isFullCoverWave ? 'max-w-[560px]' : 'max-w-[621px]'
             }`}
-          >
-            {subtitle}
-          </p>
+          />
 
           {ctaText && ctaUrl && (
             <div className="mt-10 xl:mt-[54px]">

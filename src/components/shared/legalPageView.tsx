@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import type { LegalPageDto } from '@/src/models/legalPage'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 interface LegalPageViewProps {
   page: LegalPageDto
@@ -118,9 +119,10 @@ export function LegalPageView({
                 <h2 className="text-[22px] font-bold leading-snug text-[#00204B] sm:text-[26px]">
                   {section.title}
                 </h2>
-                <p className="mt-2.5 text-[15.5px] font-normal leading-[1.7] whitespace-pre-line text-[#141414] sm:text-[16.5px]">
-                  {section.body}
-                </p>
+                <RichTextBlock
+                  text={section.body}
+                  className="mt-2.5 text-[15.5px] font-normal leading-[1.7] text-[#141414] sm:text-[16.5px]"
+                />
 
                 {section.bullets && section.bullets.length > 0 && (
                   <ul className="mt-3 list-disc space-y-1.5 pl-6 text-[15.5px] leading-[1.65] text-[#141414] sm:text-[16.5px]">

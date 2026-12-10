@@ -1,6 +1,7 @@
 import React from 'react'
 import type { Metadata } from 'next'
 import { getJoinPageData } from '@/src/datasource/joinPage'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 import { generateMetadataObject } from '@/src/components/seo/seoMetadata'
 import joinFormConfig from '@/src/config/joinFormConfig.json'
 import { JoinNormaForm } from './components/joinNormaForm'
@@ -41,9 +42,11 @@ export default async function UnetePage() {
             <span className="block text-[#02F4FF]">{data.heroTitleHighlight}</span>
           </h1>
           <div className="mt-3 h-[4px] w-[42px] rounded-full bg-white" />
-          <p className="mt-5 max-w-[440px] whitespace-pre-line text-[16.5px] font-normal leading-[1.55] text-white/95 sm:mt-6 sm:text-[20px]">
-            {data.heroSubtitle}
-          </p>
+          <RichTextBlock
+            text={data.heroSubtitle}
+            linkClassName="[&_a]:underline [&_a]:text-[#02F4FF]"
+            className="mt-5 max-w-[440px] text-[16.5px] font-normal leading-[1.55] text-white/95 sm:mt-6 sm:text-[20px]"
+          />
         </div>
 
         {/* Columna Derecha: Tarjeta del Formulario (desde joinFormConfig.json) */}

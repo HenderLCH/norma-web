@@ -6,6 +6,7 @@ import { getRadarArticleBySlug, getRadarArticles } from '@/src/datasource/radarP
 import { generateMetadataObject } from '@/src/components/seo/seoMetadata'
 import { RadarVideoPlayer } from './components/radarVideoPlayer'
 import { ShareArticleButton } from './components/shareArticleButton'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 export const dynamic = 'force-dynamic'
 
@@ -136,9 +137,10 @@ export default async function RadarArticleDetailPage({ params }: RadarArticlePag
           )}
 
           {article.introContent && (
-            <p className="mt-6 whitespace-pre-line text-[16px] font-normal leading-[1.7] text-[#141414] sm:text-[17px]">
-              {article.introContent}
-            </p>
+            <RichTextBlock
+              text={article.introContent}
+              className="mt-6 text-[16px] font-normal leading-[1.7] text-[#141414] sm:text-[17px]"
+            />
           )}
 
           {/* Principales aspectos + fotografía lateral */}
@@ -204,9 +206,10 @@ export default async function RadarArticleDetailPage({ params }: RadarArticlePag
                 {article.recommendationTitle || 'Recomendaciones de NORMA'}
               </h2>
               <div className="mx-auto mt-2 h-[4px] w-[42px] rounded-full bg-[#02F4FF]" />
-              <p className="mt-5 whitespace-pre-line text-[14.5px] font-normal leading-[1.65] text-[#141414] sm:text-[15px]">
-                {article.recommendationText}
-              </p>
+              <RichTextBlock
+                text={article.recommendationText}
+                className="mt-5 text-[14.5px] font-normal leading-[1.65] text-[#141414] sm:text-[15px]"
+              />
             </div>
           )}
 

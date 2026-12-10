@@ -1,6 +1,7 @@
 import React from 'react'
 import { ServiceDetailDto } from '@/src/models/servicesPage'
 import { ArrowRightCircleIcon } from '@/src/styles/icons/icons'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 import { ServiceRequestTrigger } from './serviceRequestModal'
 
 interface ServiceDetailContentProps extends ServiceDetailDto {
@@ -77,9 +78,10 @@ export function ServiceDetailContent({
               {includesTitle}
             </h2>
             <div className="mt-2.5 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
-            <p className="mt-5 max-w-[760px] whitespace-pre-line text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px] sm:leading-[29px]">
-              {includesDescription}
-            </p>
+            <RichTextBlock
+              text={includesDescription}
+              className="mt-5 max-w-[760px] text-[17px] font-normal leading-[28px] text-[#141414] sm:text-[19px] sm:leading-[29px]"
+            />
           </div>
 
           {/* Principales gestiones */}
@@ -161,9 +163,10 @@ export function ServiceDetailContent({
             </h3>
             <div className="mt-1.5 h-[5px] w-[40px] rounded-full bg-[#02F4FF]" />
 
-            <p className="mt-4 whitespace-pre-line text-justify text-[14px] font-normal leading-[22px] text-[#141414]">
-              {importantInfoText}
-            </p>
+            <RichTextBlock
+              text={importantInfoText}
+              className="mt-4 text-justify text-[14px] font-normal leading-[22px] text-[#141414]"
+            />
           </div>
         </aside>
       </div>

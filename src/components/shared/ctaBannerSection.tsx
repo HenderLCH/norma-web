@@ -1,6 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { ArrowRightIcon } from '@/src/styles/icons/icons'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 export interface CtaBannerSectionProps {
   titlePrefix: string
@@ -82,9 +83,11 @@ export function CtaBannerSection({
 
             <div className="mt-3 h-[5px] w-[46px] rounded-full bg-[#02F4FF]" />
 
-            <p className="mt-4 max-w-[490px] whitespace-pre-line text-[16px] font-normal leading-[25px] text-white/95 lg:text-[17px] lg:leading-[26px] xl:text-[18px] xl:leading-[28px]">
-              {description}
-            </p>
+            <RichTextBlock
+              text={description}
+              linkClassName="[&_a]:underline [&_a]:text-[#02F4FF]"
+              className="mt-4 max-w-[490px] text-[16px] font-normal leading-[25px] text-white/95 lg:text-[17px] lg:leading-[26px] xl:text-[18px] xl:leading-[28px]"
+            />
 
             <div className="mt-6 flex justify-center sm:justify-start">
               <Link
@@ -144,9 +147,11 @@ export function CtaBannerSection({
 
           <div className="mt-3 h-[5px] w-[46px] rounded-full bg-[#02F4FF]" />
 
-          <p className="mt-5 max-w-[490px] whitespace-pre-line text-[17px] font-normal leading-[27px] text-white xl:text-[19px] xl:leading-[29px]">
-            {description}
-          </p>
+          <RichTextBlock
+            text={description}
+            linkClassName="[&_a]:underline [&_a]:text-[#02F4FF]"
+            className="mt-5 max-w-[490px] text-[17px] font-normal leading-[27px] text-white xl:text-[19px] xl:leading-[29px]"
+          />
 
           <div className="mt-7">
             <Link

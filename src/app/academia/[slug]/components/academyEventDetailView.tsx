@@ -1,5 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 import type { AcademyEventDto } from '@/src/models/academyPage'
 import { RadarVideoPlayer } from '@/src/app/radar-norma/[slug]/components/radarVideoPlayer'
 import { ArrowRightIcon } from '@/src/styles/icons/icons'
@@ -79,9 +80,10 @@ export function AcademyEventDetailView({
         </h1>
         <div className="mt-2 h-[5px] w-[42px] rounded-full bg-[#02F4FF]" />
 
-        <p className="mt-4 whitespace-pre-line text-[16px] font-normal leading-[1.6] text-[#2D3748] sm:text-[18px]">
-          {event.excerpt}
-        </p>
+        <RichTextBlock
+          text={event.excerpt}
+          className="mt-4 text-[16px] font-normal leading-[1.6] text-[#2D3748] sm:text-[18px]"
+        />
 
         {/* Meta: Fecha, Duración, Modalidad, Costo */}
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[14px] text-[#2D3748]">
@@ -209,9 +211,10 @@ export function AcademyEventDetailView({
                 {event.importantTitle || 'Importante'}
               </h2>
               <div className="mx-auto mt-2 h-[4px] w-[42px] rounded-full bg-[#02F4FF]" />
-              <p className="mt-5 whitespace-pre-line text-[14.5px] font-normal leading-[1.65] text-[#141414] sm:text-[15px]">
-                {event.importantNote}
-              </p>
+              <RichTextBlock
+                text={event.importantNote}
+                className="mt-5 text-[14.5px] font-normal leading-[1.65] text-[#141414] sm:text-[15px]"
+              />
             </div>
           )}
 
