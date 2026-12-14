@@ -4,6 +4,7 @@ import Footer from './footer/footer'
 import { ScrollToTopButton } from './scrollToTopButton'
 import { CookieConsentModal } from './cookieConsentModal'
 import { NormaChatWidget } from './normaChatWidget'
+import { PwaInstallBanner } from './pwaInstallBanner'
 
 export function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -15,6 +16,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
       <ScrollToTopButton />
       <Footer />
       <CookieConsentModal />
+      <PwaInstallBanner />
       <NormaChatWidget />
     </div>
   )
