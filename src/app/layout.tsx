@@ -45,6 +45,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="es" className={poppins.variable}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__normaInstallPrompt=e;});",
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-white font-['Poppins',sans-serif] text-[#141414] antialiased selection:bg-[#02F4FF] selection:text-[#00204B]">
         <PwaRegister />
         {showLaunchGate ? <LaunchCountdownView /> : <SiteLayout>{children}</SiteLayout>}

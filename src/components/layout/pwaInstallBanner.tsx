@@ -7,6 +7,12 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
+declare global {
+  interface Window {
+    __normaInstallPrompt?: BeforeInstallPromptEvent | null
+  }
+}
+
 const DISMISS_STORAGE_KEY = 'norma_pwa_prompt_dismissed_at_v1'
 const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -51,13 +57,20 @@ export function PwaInstallBanner() {
     const ios = detectIos()
     setIsIos(ios)
 
+    if (!ios && window.__normaInstallPrompt) {
+      setDeferredPrompt(window.__normaInstallPrompt)
+      setVisible(true)
+    }
+
     const onBeforeInstallPrompt = (e: Event) => {
       e.preventDefault()
+      window.__normaInstallPrompt = e as BeforeInstallPromptEvent
       setDeferredPrompt(e as BeforeInstallPromptEvent)
       setVisible(true)
     }
 
     const onAppInstalled = () => {
+      window.__normaInstallPrompt = null
       setVisible(false)
       setDeferredPrompt(null)
     }
@@ -98,12 +111,14 @@ export function PwaInstallBanner() {
   }
 
   const handleInstallClick = async () => {
-    if (deferredPrompt) {
-      await deferredPrompt.prompt()
-      const choice = await deferredPrompt.userChoice
+    const promptEvent = deferredPrompt || window.__normaInstallPrompt
+    if (promptEvent) {
+      await promptEvent.prompt()
+      const choice = await promptEvent.userChoice
       if (choice.outcome === 'accepted') {
         setVisible(false)
       }
+      window.__normaInstallPrompt = null
       setDeferredPrompt(null)
       return
     }
@@ -116,7 +131,7 @@ export function PwaInstallBanner() {
     <div
       role="dialog"
       aria-label="Instalar aplicación NORMA"
-      className="fixed inset-x-3 bottom-3 z-[92] mx-auto max-w-[440px] rounded-[20px] border-2 border-[#02F4FF] bg-[#061D54] p-4 text-white shadow-[0_14px_38px_rgba(6,29,84,0.38)] lg:hidden"
+      className="fixed inset-x-3 bottom-3 z-[98] mx-auto max-w-[440px] rounded-[20px] border-2 border-[#02F4FF] bg-[#061D54] p-4 text-white shadow-[0_14px_38px_rgba(6,29,84,0.38)] lg:hidden"
     >
       <div className="flex items-start gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
