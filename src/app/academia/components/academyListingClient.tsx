@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import type { AcademyCategoryDto, AcademyEventDto } from '@/src/models/academyPage'
 import { ListingPagination } from '@/src/components/shared/listingPagination'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 const MOBILE_PAGE_SIZE = 10
 const DESKTOP_PAGE_SIZE = 12
@@ -238,9 +239,10 @@ export function AcademyListingClient({
                   {ev.title}
                 </h2>
 
-                <p className="mt-2.5 flex-1 text-[13.5px] font-normal leading-[1.5] text-[#4A5568]">
-                  {ev.excerpt}
-                </p>
+                <RichTextBlock
+                  text={ev.excerpt}
+                  className="mt-2.5 flex-1 text-[13.5px] font-normal leading-[1.5] text-[#4A5568]"
+                />
 
                 {/* Pie: fecha, duración y flecha */}
                 <div className="mt-5 flex items-center justify-between gap-2 border-t border-gray-100 pt-3.5 text-[12.5px] text-[#4A5568]">

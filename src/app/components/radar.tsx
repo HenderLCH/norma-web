@@ -4,6 +4,7 @@ import React, { useRef, useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import type { RadarArticleDto } from '@/src/models/radarPage'
 import { ArrowRightIcon } from '@/src/styles/icons/icons'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 interface RadarSectionProps {
   radarTitle: string
@@ -113,9 +114,10 @@ export function RadarSection({
                       {article.title}
                     </h3>
                   </Link>
-                  <p className="mt-3 line-clamp-3 text-[14px] font-normal leading-[21px] text-[#141414]">
-                    {article.excerpt}
-                  </p>
+                  <RichTextBlock
+                    text={article.excerpt}
+                    className="mt-3 line-clamp-3 text-[14px] font-normal leading-[21px] text-[#141414]"
+                  />
                 </div>
               </div>
 
@@ -219,9 +221,10 @@ export function RadarSection({
                     {article.title}
                   </h3>
                 </Link>
-                <p className="mt-3 line-clamp-3 text-[14px] font-normal leading-[21px] text-[#141414]">
-                  {article.excerpt}
-                </p>
+                <RichTextBlock
+                  text={article.excerpt}
+                  className="mt-3 line-clamp-3 text-[14px] font-normal leading-[21px] text-[#141414]"
+                />
               </div>
             </div>
 

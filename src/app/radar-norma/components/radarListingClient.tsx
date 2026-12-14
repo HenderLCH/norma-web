@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { RadarArticleDto, RadarCategoryDto } from '@/src/models/radarPage'
 import { ListingPagination } from '@/src/components/shared/listingPagination'
+import { RichTextBlock } from '@/src/components/shared/richTextBlock'
 
 const MOBILE_PAGE_SIZE = 10
 const DESKTOP_PAGE_SIZE = 12
@@ -236,9 +237,10 @@ export function RadarListingClient({
                   {article.title}
                 </h2>
 
-                <p className="mt-2.5 flex-1 text-[13.5px] font-normal leading-[1.5] text-[#4A5568]">
-                  {article.excerpt}
-                </p>
+                <RichTextBlock
+                  text={article.excerpt}
+                  className="mt-2.5 flex-1 text-[13.5px] font-normal leading-[1.5] text-[#4A5568]"
+                />
 
                 {/* Pie de tarjeta: fecha, tiempo de lectura y flecha */}
                 <div className="mt-5 flex items-center justify-between gap-2 border-t border-gray-100 pt-3.5 text-[12.5px] text-[#4A5568]">

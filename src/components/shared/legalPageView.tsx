@@ -87,9 +87,10 @@ export function LegalPageView({
           <div className="mt-1.5 h-[5px] w-[42px] rounded-full bg-[#02F4FF]" />
 
           {page.subtitle && (
-            <p className="mt-4 text-[16px] font-normal leading-[1.6] text-[#141414] sm:text-[17px]">
-              {page.subtitle}
-            </p>
+            <RichTextBlock
+              text={page.subtitle}
+              className="mt-4 text-[16px] font-normal leading-[1.6] text-[#141414] sm:text-[17px]"
+            />
           )}
 
           {formattedDate && (

@@ -174,9 +174,10 @@ export function SpecialtyAreasGrid({ title, areas }: SpecialtyAreasGridProps) {
               <h3 className="text-[15px] font-bold leading-[1.2] text-[#061D54] xl:text-[16px]">
                 {area.title}
               </h3>
-              <p className="mt-2 text-justify text-[12px] font-normal leading-[18px] text-[#061D54]">
-                {area.description}
-              </p>
+              <RichTextBlock
+                text={area.description}
+                className="mt-2 text-justify text-[12px] font-normal leading-[18px] text-[#061D54]"
+              />
             </div>
           </div>
         ))}

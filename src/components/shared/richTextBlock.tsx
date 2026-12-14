@@ -14,7 +14,10 @@ function sanitizeRichHtml(html: string): string {
     .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, '')
     .replace(/\son\w+="[^"]*"/gi, '')
     .replace(/\son\w+='[^']*'/gi, '')
+    .replace(/\s(?:bis_skin_checked|bis_register|data-darkreader-[a-z-]+)="[^"]*"/gi, '')
+    .replace(/<(p|div)>\s*(?:&nbsp;|<br\s*\/?>|\s)*<\/\1>/gi, '')
     .replace(/javascript:/gi, '')
+    .trim()
 }
 
 export function RichTextBlock({

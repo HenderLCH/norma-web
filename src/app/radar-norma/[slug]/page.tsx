@@ -83,9 +83,10 @@ export default async function RadarArticleDetailPage({ params }: RadarArticlePag
           {article.title}
         </h1>
 
-        <p className="mt-4 text-[16px] font-normal leading-[1.6] text-[#2D3748] sm:text-[18px]">
-          {article.excerpt}
-        </p>
+        <RichTextBlock
+          text={article.excerpt}
+          className="mt-4 text-[16px] font-normal leading-[1.6] text-[#2D3748] sm:text-[18px]"
+        />
 
         {/* Meta: Fecha, Tiempo de lectura y Compartir */}
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] text-[#2D3748]">
@@ -168,10 +169,17 @@ export default async function RadarArticleDetailPage({ params }: RadarArticlePag
                             />
                           </svg>
                         </span>
-                        <p className="text-[15.5px] leading-[1.6] text-[#141414]">
-                          <strong className="font-bold text-[#00204B]">{item.label}</strong>{' '}
-                          {item.description}
-                        </p>
+                        <div className="min-w-0 flex-1 text-[15.5px] leading-[1.6] text-[#141414]">
+                          {item.label && (
+                            <strong className="mr-1.5 font-bold text-[#00204B]">
+                              {item.label}
+                            </strong>
+                          )}
+                          <RichTextBlock
+                            text={item.description}
+                            className="inline [&_p]:inline [&_p]:m-0"
+                          />
+                        </div>
                       </li>
                     ))}
                   </ul>
