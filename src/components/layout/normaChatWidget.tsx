@@ -381,6 +381,27 @@ export function NormaChatWidget() {
     }
   }, [open])
 
+  // Abrir automáticamente el chat si la URL incluye #chat o ?chat=1 / ?chat=true / ?chat=open
+  useEffect(() => {
+    const checkUrlAndOpen = () => {
+      if (typeof window === 'undefined') return
+      const hash = window.location.hash.toLowerCase()
+      const params = new URLSearchParams(window.location.search)
+      const chatParam = (params.get('chat') || '').toLowerCase()
+      if (hash === '#chat' || chatParam === '1' || chatParam === 'true' || chatParam === 'open') {
+        setOpen(true)
+        setShowGreetingBubble(false)
+        setHasUnreadGreeting(false)
+      }
+    }
+
+    checkUrlAndOpen()
+    window.addEventListener('hashchange', checkUrlAndOpen)
+    return () => {
+      window.removeEventListener('hashchange', checkUrlAndOpen)
+    }
+  }, [pathname])
+
   // Evento global + interceptación de todos los botones "Habla con NORMA" en el sitio
   useEffect(() => {
     const handleOpen = () => {
